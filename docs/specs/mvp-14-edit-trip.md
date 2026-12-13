@@ -28,3 +28,8 @@ Add a contextual bounded server endpoint using Gemini Flash-Lite structured outp
 
 
 Verified: 21 automated tests, lint, key-free build, and a synthetic live Flash-Lite edit. Browser checks covered chat-prefilled editing, failure preservation, updated cards and timeline, mobile fit and returning to the populated form. The AI interprets natural language; city-day counts extracted by the model are checked against the output, but the interpretation and activity quality still require traveler review. Edits retain the original form constraints. Deployment checks are deferred until the user requests a push.
+
+## Chat integration refinement
+The user moved itinerary editing into the chat panel. Travelers enter a change and choose Apply change, or apply their last chat request. The separate itinerary edit panel is removed; the same validation and cancellation behavior apply.
+
+Verified the chat-based edit action at desktop and mobile widths with simulated requests; the existing edit API validation and chat state tests passed.

@@ -259,7 +259,7 @@ The compact summary labels the requested Destination separately from the Startin
 ## Follow-up trip chat
 The results page has a static route flow on the left, day cards in the center, and Ask about your trip on the right. On phones, these stack in that order. Only the bounded chat transcript scrolls internally.
 
-Chat uses useChat from @ai-sdk/react 4.0.201 and POST /api/chat with the shared Gemini Flash-Lite model. Questions and replies stream as plain text. Stop keeps an incomplete reply; Retry replaces that reply without duplicating the question. Answers explain the displayed trip and suggest changes in words; use Edit trip above the itinerary to review and apply a requested change. Back to form changes the original trip details. All costs are predicted estimates.
+Chat uses useChat from @ai-sdk/react 4.0.201 and POST /api/chat with the shared Gemini Flash-Lite model. Questions and replies stream as plain text. Stop keeps an incomplete reply; Retry replaces that reply without duplicating the question. Answers explain the displayed trip and suggest changes in words; use Apply change in the chat to apply a requested change. Back to form changes the original trip details. All costs are predicted estimates.
 
 The server accepts text-only history (20 messages, 2,000 characters each, 64 KiB total UTF-8 body), validates the original request and itinerary against local India/season/route data, and uses a 30-second timeout with one provider attempt. Safe errors are returned before or during streaming. These bounds do not replace public-endpoint rate limiting.
 
@@ -269,7 +269,7 @@ Run npm test for planner and chat contract/API tests. Production builds must als
 
 
 ## Editing an itinerary
-Choose Edit trip above the itinerary. The latest chat question is filled in for review, or enter another change, then choose Apply changes. The editor uses the conversation as context, checks the revised itinerary against the original trip details, supported routes, mobility limit and maximum group budget, and updates the day cards and trip flow together. If a change cannot be checked or needs clarification, the previous itinerary remains. A successful edit starts a fresh chat for the revised trip. The model interprets natural language and may need a clearer request; review its changes. Change the original dates, duration, destinations, group or budget with Back to form. Costs remain predicted estimates.
+Enter a change in the chat and choose Apply change, or discuss a request and choose Apply last request. The editor uses the conversation as context, checks the revised itinerary against the original trip details, supported routes, mobility limit and maximum group budget, and updates the day cards and trip flow together. If a change cannot be checked or needs clarification, the previous itinerary remains. A successful edit starts a fresh chat for the revised trip. The model interprets natural language and may need a clearer request; review its changes. Change the original dates, duration, destinations, group or budget with Back to form. Costs remain predicted estimates.
 
 Trip dates are inclusive: the same start and end date produces a one-day trip. The current maximum remains four days. Seasonal notes use each trip day's calendar month, including across month and year boundaries.
 

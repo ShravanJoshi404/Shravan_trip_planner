@@ -1,12 +1,9 @@
-import { google } from "@ai-sdk/google";
-import { generateText, Output } from "ai";
 import { Itinerary, checkItineraryRequest, totalCost } from "@/lib/itinerary";
 import type { TripRequest } from "@/lib/trip-request";
 import type { PlanningContext } from "@/lib/travel-reference";
 import { resolveCity } from "@/lib/travel-reference";
 import { PlanningError } from "@/lib/planning-error";
-import { GEMINI_MODEL } from "@/lib/model";
-import { TRAVEL_PLANNER_SYSTEM_PROMPT, STRUCTURED_PLANNING_RULES } from "@/lib/prompts";
+import { orchestratePlanner } from "@/lib/agents/composer";
 
 export function validateGeneratedPlan(raw: unknown, request: TripRequest, context: PlanningContext): Itinerary {
   const parsed = Itinerary.safeParse(raw);
@@ -42,7 +39,7 @@ export function validateGeneratedPlan(raw: unknown, request: TripRequest, contex
     throw new PlanningError(502, "MISSING_DESTINATION", "The draft missed a requested destination. Please try again.");
   }
   const seasonalNotes = [...new Set(context.seasons.filter((season) =>
-    itinerary.days.some((day) => day.city === season.city)).flatMap((season) => season.notes))];
+    itinerary.days.some((day) => day.city === season.city && day.day === season.day)).flatMap((season) => season.notes))];
   const fixedTips = [
     "All INR costs are predicted estimates for the whole group, not live quotes or guaranteed prices. The predicted total fits your maximum budget; actual prices may vary. Confirm prices before booking.",
     "The trip ends in the final planned city; return travel and international airfare are not included.",
@@ -52,24 +49,5 @@ export function validateGeneratedPlan(raw: unknown, request: TripRequest, contex
 }
 
 export async function callPlanner(request: TripRequest, context: PlanningContext, signal: AbortSignal) {
-  const { output } = await generateText({
-    model: google(GEMINI_MODEL),
-    system: TRAVEL_PLANNER_SYSTEM_PROMPT + "\n" + STRUCTURED_PLANNING_RULES,
-    prompt: JSON.stringify({
-      request: { ...request, startingCity: context.start.name },
-      reference: {
-        cities: context.cities.map(({ id, name }) => ({ id, name })),
-        requestedGroups: context.groups,
-        suggestedRoute: context.suggestedRoute,
-        permittedEdges: context.edges,
-        seasons: context.seasons,
-        maximumIntercityHoursPerDay: context.travelCeiling,
-      },
-    }),
-    output: Output.object({ schema: Itinerary }),
-    maxOutputTokens: 5000,
-    maxRetries: 0,
-    abortSignal: signal,
-  });
-  return validateGeneratedPlan(output, request, context);
+  return orchestratePlanner(request, context, signal);
 }

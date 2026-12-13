@@ -3,6 +3,7 @@ import { catalog, normalizePlace, resolveCity, resolveDestination, destinationTo
 export { normalizePlace, resolveCity } from "@/lib/india-places";
 import seasonData from "@/data/india-seasons.json";
 import travelData from "@/data/india-travel-times.json";
+import { dateForDay } from "@/lib/trip-request";
 import type { TripRequest } from "@/lib/trip-request";
 import type { FieldErrors } from "@/lib/trip-request";
 
@@ -56,6 +57,10 @@ if (new Set(edgeIds).size !== edgeIds.length || journey.edges.some((edge) =>
   throw new Error("Invalid or duplicate travel edges.");
 }
 
+export function reviewedTravelEdge(fromId: string, toId: string, mode: "road" | "rail" | "flight") {
+  return journey.edges.find((edge) => edge.from === fromId && edge.to === toId && edge.mode === mode);
+}
+
 export function seasonFor(cityId: string, monthValue: number) {
   const city = catalog.cities.find((city) => city.id === cityId);
   const profile = seasonal.profiles.find((profile) => profile.id === city?.seasonProfile);
@@ -77,7 +82,7 @@ export type PlanningContext = {
   groups: { label: string; cityIds: string[] }[];
   start: City;
   suggestedRoute: string[];
-  seasons: ReturnType<typeof seasonFor>[];
+  seasons: (ReturnType<typeof seasonFor> & { day: number; date: string })[];
   travelCeiling: number;
 };
 
@@ -95,7 +100,8 @@ export function prepareTrip(request: TripRequest): Preflight {
 
   const allowed = new Set([start.id, ...groups.flatMap((group) => group.cityIds)]);
   const cities = catalog.cities.filter((city) => allowed.has(city.id));
-  const travelCeiling = !/^(none|no|no specific (mobility )?needs)[.!]?$/i.test(request.mobility.trim()) ? 6 : 8;
+  const mobility = request.mobility.trim();
+  const travelCeiling = !mobility || /^(none|no|no specific (mobility )?needs)[.!]?$/i.test(mobility) ? 8 : 6;
   const edges = journey.edges.filter((edge) =>
     allowed.has(edge.from) && allowed.has(edge.to) && edge.hours.max <= travelCeiling);
   // At most four days: enumerate stays and reviewed transfers to verify a feasible route.
@@ -120,7 +126,10 @@ export function prepareTrip(request: TripRequest): Preflight {
   return { ok: true, context: {
     cities, edges, groups, start, travelCeiling,
     suggestedRoute: route.map((id) => catalog.cities.find((city) => city.id === id)!.name),
-    seasons: cities.map((city) => seasonFor(city.id, request.month)),
+    seasons: cities.flatMap((city) => Array.from({ length: request.days }, (_, index) => {
+      const date = dateForDay(request.startDate, index + 1);
+      return { ...seasonFor(city.id, Number(date.slice(5, 7))), day: index + 1, date };
+    })),
   } };
 }
 

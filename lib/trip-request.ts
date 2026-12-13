@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ForeignBudget, foreignBudgetINR } from "@/lib/currency-contract";
 
 export const INTERESTS = ["History & architecture", "Food", "Nature", "Wildlife", "Beaches", "Culture", "Other"] as const;
 export const MAX_TRAVELERS = 15;
@@ -20,19 +21,47 @@ export function travelerCount(counts: { children: number; adults: number; elders
   return counts.children + counts.adults + counts.elders;
 }
 
-export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAY_MS = 86_400_000;
+const calendarDate = z.iso.date({ error: "Choose a valid date." });
+export function tripDays(startDate: string, endDate: string): number {
+  if (!calendarDate.safeParse(startDate).success || !calendarDate.safeParse(endDate).success) return Number.NaN;
+  return (Date.parse(endDate + "T00:00:00Z") - Date.parse(startDate + "T00:00:00Z")) / DAY_MS + 1;
+}
+export function dateForDay(startDate: string, day: number): string {
+  return new Date(Date.parse(startDate + "T00:00:00Z") + (day - 1) * DAY_MS).toISOString().slice(0, 10);
+}
+export function latestTripEndDate(startDate: string): string | undefined {
+  if (!calendarDate.safeParse(startDate).success) return undefined;
+  const last = new Date(Date.parse(startDate + "T00:00:00Z") + 3 * DAY_MS).toISOString();
+  return last.startsWith("+") ? "9999-12-31" : last.slice(0, 10);
+}
+export function formatTripDate(date: string): string {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(date + "T00:00:00Z"));
+}
 
 export const TripRequest = z.strictObject({
   regionOrCities: z.string().trim().min(2, "Enter a region or cities.").max(200),
-  month: z.number({ error: "Choose a travel month." }).int().min(1).max(12),
+  startDate: calendarDate,
+  endDate: calendarDate,
   days: z.number({ error: "Choose a trip length." }).int().min(1, "Choose 1–4 days.").max(4, "Choose 1–4 days."),
   startingCity: z.string().trim().min(2, "Enter your starting city in India.").max(100),
   travelers: TravelerCounts,
-  mobility: z.string({ error: "Enter mobility needs, or None." }).trim().min(1, "Enter mobility needs, or None.").max(500, "Keep mobility needs to 500 characters."),
+  mobility: z.string().trim().max(500, "Keep mobility needs to 500 characters.").default(""),
   budgetINR: z.number({ error: "Enter a total budget in INR." }).int().positive("Enter a budget greater than zero.").max(1_000_000_000),
+  foreignBudget: ForeignBudget.optional(),
   interests: z.array(z.enum(INTERESTS)).min(1, "Choose at least one interest.").max(INTERESTS.length),
   otherInterests: z.string().trim().max(200).optional(),
 }).superRefine((request, ctx) => {
+  if (request.foreignBudget) {
+    const expected = foreignBudgetINR(request.foreignBudget.amountMinorUnits, request.foreignBudget.quote.rate);
+    if (expected !== request.budgetINR || expected < 1) ctx.addIssue({ code: "custom", path: ["budgetINR"], message: "The converted budget does not match the rate. Refresh the quote." });
+  }
+  const calculated = tripDays(request.startDate, request.endDate);
+  if (Number.isFinite(calculated) && (calculated < 1 || calculated > 4)) {
+    ctx.addIssue({ code: "custom", path: ["endDate"], message: calculated < 1 ? "End date must be on or after the start date." : "Choose a trip of 1-4 days, including both dates." });
+  } else if (Number.isFinite(calculated) && request.days !== calculated) {
+    ctx.addIssue({ code: "custom", path: ["endDate"], message: "Trip length must match the start and end dates." });
+  }
   if (request.interests.includes("Other") && !request.otherInterests) {
     ctx.addIssue({ code: "custom", path: ["otherInterests"], message: "Tell us about your other interests." });
   }

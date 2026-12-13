@@ -2,6 +2,8 @@
 
 **Milestone:** MVP refinement 11 - **Status:** Done
 
+**Later change:** [Refinement 14](mvp-14-edit-trip.md) adds a separate Edit trip control that can apply a user-requested change. The chat itself still suggests changes without applying them.
+
 ## 1. Why
 Travelers can ask follow-up questions about their trip.
 

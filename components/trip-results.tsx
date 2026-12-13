@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useTrip } from "@/components/trip-provider";
 import { TripSummary } from "@/components/trip-summary";
 import { ItineraryView } from "@/components/itinerary";
+import { useTripWeather } from "@/components/use-trip-weather";
+import { TripEdit } from "@/components/trip-edit";
 import { TripChat } from "@/components/trip-chat";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
 
 export function TripResults() {
-  const { request, result, phase, stale, message, fieldErrors, generate, cancel } = useTrip();
+  const { request, result, phase, stale, message, fieldErrors, generate, cancel, editingTrip, cancelEdit } = useTrip();
   const router = useRouter();
+  const pathname = usePathname();
+  const weather = useTripWeather(result, pathname === "/itinerary" && Boolean(result) && !stale && phase !== "loading");
   useEffect(() => {
     if (!request && !result && phase === "editing") router.replace("/");
   }, [request, result, phase, router]);
@@ -27,8 +31,8 @@ export function TripResults() {
   return (
     <main className="results-page">
       <header className="planner-header">
-        <Link href="/" className="planner-brand" onClick={() => { if (phase === "loading") cancel(); }}>India Trip Planner</Link>
-        <Link href="/" className="trip-secondary text-sm" onClick={() => { if (phase === "loading") cancel(); }}>← Edit trip</Link>
+        <Link href="/" className="planner-brand" onClick={() => { if (editingTrip) cancelEdit(); else if (phase === "loading") cancel(); }}>India Trip Planner</Link>
+        <Link href="/" className="trip-secondary text-sm" onClick={() => { if (editingTrip) cancelEdit(); else if (phase === "loading") cancel(); }}>← Back to form</Link>
       </header>
       {!summaryRequest ? (
         <section className="trip-panel empty-trip">
@@ -59,7 +63,7 @@ export function TripResults() {
         <div className="results-grid">
           {result ? <ItineraryTimeline itinerary={result.itinerary} previous={stale} /> : phase === "loading" ? <aside className="trip-panel route-sidebar"><h2 className="text-lg font-semibold">Trip flow</h2><p className="mt-3 text-sm leading-6 text-slate-400">Your route will appear here once the itinerary is ready.</p></aside> : null}
           <div className="min-w-0">
-            {result ? <ItineraryView itinerary={result.itinerary} request={result.request} stale={stale} headingRef={resultsHeading} />
+            {result ? <><TripEdit /><ItineraryView itinerary={result.itinerary} request={result.request} stale={stale} headingRef={resultsHeading} weather={weather} /></>
               : phase === "loading" ? <div className="trip-panel planning-placeholder" aria-hidden="true"><span className="planning-orbit" /><p>Making room for a great journey.</p></div> : null}
           </div>
           {result && <TripChat />}

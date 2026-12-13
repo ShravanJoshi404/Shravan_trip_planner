@@ -134,7 +134,7 @@ ai-app-starter/
 
 ## MVP planning flow
 
-Enter a region or cities, Indian starting city, month, 1–4 days, 1–15 travellers
+Enter a region or cities, Indian starting city, start and end dates (1–4 days inclusive), 1–15 travellers
 with age-band counts and group mobility needs, an INR group budget, and interests. Choose **Generate trip** to open the separate /itinerary page immediately. A compact summary appears at the top, followed by the day cards and a static trip-flow sidebar on the right. Day cards show activities, travel and daily
 predicted group cost estimates within your maximum budget. Actual prices may vary. Edit details to make a new draft; cancel/retry preserves answers.
 
@@ -249,7 +249,7 @@ The page uses a locally stored, compressed Taj Mahal photo by Nelson C Simon (CC
 ## Form and results pages
 The initial form uses three compact columns and fits a typical laptop viewport (verified at 1366x768 and 1440x900). Narrow screens, zoom, validation messages and expanded help can scroll naturally.
 
-Generate trip opens /itinerary while planning. The summary stays at the top; generated day cards appear below, beside a start-to-finish route timeline. Each day in the timeline links to its card. The sidebar has no internal scrollbar and moves in normal page flow; it appears on the left on desktop and above the itinerary on phones. Edit trip returns to the populated form. Browser back/forward preserves the current draft and result without another model call.
+Generate trip opens /itinerary while planning. The summary stays at the top; generated day cards appear below, beside a start-to-finish route timeline. Each day in the timeline links to its card. The sidebar has no internal scrollbar and moves in normal page flow; it appears on the left on desktop and above the itinerary on phones. Back to form returns to the populated form. Browser back/forward preserves the current draft and result without another model call.
 
 Trip state is held only in memory in a provider shared by both routes; trip details are not stored in the URL or browser storage. A full refresh or a direct visit to /itinerary shows a start-trip message. Cancellation, correction links, retries and prior-result preservation remain available. The Taj Mahal background and its credit are shared by both pages.
 
@@ -259,10 +259,34 @@ The compact summary labels the requested Destination separately from the Startin
 ## Follow-up trip chat
 The results page has a static route flow on the left, day cards in the center, and Ask about your trip on the right. On phones, these stack in that order. Only the bounded chat transcript scrolls internally.
 
-Chat uses useChat from @ai-sdk/react 4.0.201 and POST /api/chat with the shared Gemini Flash-Lite model. Questions and replies stream as plain text. Stop keeps an incomplete reply; Retry replaces that reply without duplicating the question. Answers explain the displayed trip and suggest changes in words; use Edit trip and generate again to update the cards. All costs are predicted estimates.
+Chat uses useChat from @ai-sdk/react 4.0.201 and POST /api/chat with the shared Gemini Flash-Lite model. Questions and replies stream as plain text. Stop keeps an incomplete reply; Retry replaces that reply without duplicating the question. Answers explain the displayed trip and suggest changes in words; use Edit trip above the itinerary to review and apply a requested change. Back to form changes the original trip details. All costs are predicted estimates.
 
 The server accepts text-only history (20 messages, 2,000 characters each, 64 KiB total UTF-8 body), validates the original request and itinerary against local India/season/route data, and uses a 30-second timeout with one provider attempt. Safe errors are returned before or during streaming. These bounds do not replace public-endpoint rate limiting.
 
 Conversation and the draft remain in memory across client navigation. Leaving results stops the stream. Failed generation retains the previous conversation; successful generation starts a new one. Refresh clears them. No chat persistence, tools, bookings, attachments or web search are included.
 
 Run npm test for planner and chat contract/API tests. Production builds must also pass with the Gemini key unset.
+
+
+## Editing an itinerary
+Choose Edit trip above the itinerary. The latest chat question is filled in for review, or enter another change, then choose Apply changes. The editor uses the conversation as context, checks the revised itinerary against the original trip details, supported routes, mobility limit and maximum group budget, and updates the day cards and trip flow together. If a change cannot be checked or needs clarification, the previous itinerary remains. A successful edit starts a fresh chat for the revised trip. The model interprets natural language and may need a clearer request; review its changes. Change the original dates, duration, destinations, group or budget with Back to form. Costs remain predicted estimates.
+
+Trip dates are inclusive: the same start and end date produces a one-day trip. The current maximum remains four days. Seasonal notes use each trip day's calendar month, including across month and year boundaries.
+
+
+## Forecasts and currency
+Each itinerary day can show a forecast for its destination city: the predicted high and maximum precipitation probability, provided by Open-Meteo. Forecasts use India local dates and cover up to 16 days including today. Future and past dates beyond that range, ambiguous locations and service failures show an unavailable message. Forecasts can change; seasonal notes are separate. Open-Meteo free service is subject to its non-commercial terms and rate limits.
+
+Budget currency supports INR, USD, EUR and GBP. Foreign amounts are converted using Frankfurter reference rates, with the quote date displayed. The server rechecks the quote before planning and verifies its dated rate for later edit, chat and weather requests. If rates cannot be checked or have changed, the traveler must retry or review a fresh rate; estimates exclude fees and actual exchange rates may differ. Foreign-currency conversions use integer minor units and round the INR maximum down so the predicted trip total stays within the entered ceiling. The quote is not signed or stored in a database: server revalidation checks that its dated rate matches the provider, but cannot prove which quote a browser originally received.
+
+
+### Travel-time service
+
+The server-side travel-time tool can query an OSRM deployment using `OSRM_BASE_URL` (an HTTPS base URL configured by the deployer). Choose a deployment whose usage policy permits the application's traffic. If no endpoint is configured or a road lookup fails, the tool uses a matching reviewed directed route when available. Rail and flight use only matching reviewed reference data. Reference entries do not include distance. OSRM results are supplemental driving estimates without live traffic or the reference data's planning buffers; the itinerary's existing reviewed-route checks remain unchanged.
+
+
+### Google Maps route display
+
+Create a separate Google Maps Embed API key and restrict it in Google Cloud to the Maps Embed API and your approved website referrers, including a localhost referrer for local testing if needed. Enable the API and any required billing configuration. Add the dedicated key as `GOOGLE_MAPS_DEMO_API_KEY` in `.env.local` and in the deployment environment, then restart the server. Do not use the Gemini key. The map key appears in browser network requests by design; restrictions limit where it can be used, but do not make it secret. Rotate it in Google Cloud if restrictions or usage are compromised. Never commit `.env.local`.
+
+Map requests send the displayed locations to Google. Road views are Google's own directions and may differ from the itinerary's reviewed route estimates. Other modes show the destination, not an asserted rail or flight path. A missing key leaves the itinerary usable. Google can report key or billing errors within the embedded frame; the app cannot reliably detect every cross-origin error.

@@ -1,3 +1,4 @@
+import { verifyTripQuote } from "@/lib/currency";
 import { convertToModelMessages, createUIMessageStreamResponse, toUIMessageStream } from "ai";
 import { parseChatRequest, readChatBody } from "@/lib/chat-request";
 import { prepareTrip } from "@/lib/travel-reference";
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
   const signal = AbortSignal.any([request.signal, timeout]);
   try {
     const body = await parseChatRequest(await readChatBody(request));
+    await verifyTripQuote(body.tripRequest, signal);
     const prepared = prepareTrip(body.tripRequest);
     if (!prepared.ok) throw new PlanningError(422, "INVALID_CHAT_TRIP", "This trip is outside our reviewed planning coverage. Edit the trip and generate again.");
     let itinerary;

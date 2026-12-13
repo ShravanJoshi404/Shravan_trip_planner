@@ -15,6 +15,8 @@ const SAFE_ERRORS = new Set([
   "Chat is currently unavailable. Please try again later.",
   "Chat isn't configured yet. Please try again later.",
   "We couldn't finish the reply. Please retry your question.",
+  "The exchange rate could not be verified. Please retry or use an INR budget.",
+  "The exchange rate has changed. Return to the form to review the latest estimate.",
 ]);
 
 export function useTripConversation(result: Snapshot | null, disabled: boolean) {

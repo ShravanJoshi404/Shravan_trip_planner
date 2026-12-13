@@ -1,3 +1,4 @@
+import { verifyTripQuote } from "@/lib/currency";
 import { TripRequest, fieldErrorsFrom } from "@/lib/trip-request";
 import { prepareTrip } from "@/lib/travel-reference";
 import { hasGeminiKey } from "@/lib/gemini-errors";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]);
   try {
+    await verifyTripQuote(parsed.data, signal, true);
     const itinerary = await callPlanner(parsed.data, prepared.context, signal);
     return respond({ itinerary });
   } catch (error) {

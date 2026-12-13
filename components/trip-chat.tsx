@@ -5,10 +5,10 @@ import { useTrip } from "@/components/trip-provider";
 import { CHAT_MESSAGE_LIMIT, CHAT_TEXT_LIMIT } from "@/lib/chat-limits";
 
 export function TripChat() {
-  const { conversation: chat, phase, stale } = useTrip();
+  const { conversation: chat, phase, stale, editingTrip } = useTrip();
   const transcript = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
-  const disabled = stale || phase === "loading";
+  const disabled = stale || phase === "loading" || editingTrip;
   const full = chat.messages.length >= CHAT_MESSAGE_LIMIT - 1;
   useEffect(() => { follow.current = true; }, [chat.id]);
   useEffect(() => {
@@ -19,19 +19,21 @@ export function TripChat() {
     <aside className="trip-panel trip-chat" aria-labelledby="trip-chat-heading">
       <p className="trip-eyebrow">Your travel companion</p>
       <h2 id="trip-chat-heading" className="mt-2 text-lg font-semibold text-amber-100">Ask about your trip</h2>
-      <p className="chat-help">Ask about pacing, packing or the plan. Suggestions won&apos;t change your itinerary. Use Edit trip to make changes.</p>
+      <p className="chat-help">Ask about pacing, packing or the plan. Discuss changes here, then use Edit trip above the itinerary to apply them.</p>
       {disabled && <p className="chat-notice">Generate your updated trip before chatting.</p>}
-      <div ref={transcript} className="chat-transcript" role="region" aria-label="Trip conversation" tabIndex={0}
+      {chat.messages.length > 0 && <div ref={transcript} className="chat-transcript" role="region" aria-label="Trip conversation" tabIndex={0}
         onScroll={() => { const area = transcript.current; if (area) follow.current = area.scrollHeight - area.scrollTop - area.clientHeight < 60; }}>
-        {!chat.messages.length && <p className="chat-empty">Your itinerary is ready. What would you like to know?</p>}
         {chat.messages.map((message) => <div key={message.id} className={"chat-bubble chat-" + message.role}>
           <p className="chat-speaker">{message.role === "user" ? "You" : "Trip assistant"}</p>
           <p className="chat-text">{message.parts.filter((part) => part.type === "text").map((part) => part.text).join("") || "Preparing a reply..."}</p>
           {chat.incomplete.includes(message.id) && <p className="chat-incomplete">Incomplete reply</p>}
         </div>)}
-      </div>
+      </div>}
       <p className="chat-status" role="status" aria-live="polite" aria-atomic="true">{chat.busy ? "Replying..." : chat.notice}</p>
-      {!chat.messages.length && <button type="button" className="chat-suggestion" disabled={disabled} onClick={() => chat.setInput("How can we keep this trip relaxed?")}>How can we keep this relaxed?</button>}
+      {!chat.messages.length && <div className="chat-suggestions" aria-label="Sample questions">
+        <button type="button" className="chat-suggestion" disabled={disabled} onClick={() => chat.setInput("How can we keep this trip relaxed?")}>How can we keep this relaxed?</button>
+        <button type="button" className="chat-suggestion" disabled={disabled} onClick={() => chat.setInput("What should we pack for this trip?")}>What should we pack?</button>
+      </div>}
       <form onSubmit={(event) => { event.preventDefault(); void chat.send(); }}>
         <label htmlFor="trip-chat-question" className="block text-sm font-semibold">Your question</label>
         <textarea id="trip-chat-question" className="trip-input chat-input" rows={3} value={chat.input}

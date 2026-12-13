@@ -1,6 +1,6 @@
 // Synthetic test values only. Never imported by application components.
 const request = {
-  regionOrCities: "Kochi", month: 12, days: 2, startingCity: "Kochi",
+  regionOrCities: "Kochi", startDate: "2027-12-01", endDate: "2027-12-02", days: 2, startingCity: "Kochi",
   travelers: { children: 0, adults: 1, elders: 0 }, mobility: "none", budgetINR: 20000,
   interests: ["Food"], otherInterests: "",
 };

@@ -207,13 +207,16 @@ textarea.trip-input { resize: vertical; }
 .chat-user { background: rgb(120 87 24 / .3); }
 .chat-speaker { font-size: 11px; font-weight: 700; color: #fde68a; margin-bottom: 6px; }
 .chat-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.75; }
-.chat-empty { color: #94a3b8; font-size: 13px; line-height: 1.8; }
 .chat-incomplete, .chat-notice { color: #fde68a; font-size: 12px; margin-top: 8px; line-height: 1.6; }
-.chat-status { min-height: 24px; font-size: 12px; color: #fde68a; margin-bottom: 10px; }
+.chat-status { font-size: 12px; color: #fde68a; margin: 10px 0; }
+.chat-status:empty { display: none; }
 .chat-input { margin-top: 8px; resize: vertical; min-height: 88px; max-height: 220px; }
 .chat-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; font-size: 12px; }
 .chat-actions .trip-primary, .chat-actions .trip-secondary { font-size: 13px; padding: 10px 14px; }
-.chat-suggestion { border: 1px solid #64748b; border-radius: 18px; padding: 6px 10px; font-size: 11px; margin-bottom: 16px; color: #fde68a; }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.chat-suggestion { border: 1px solid #64748b; border-radius: 18px; padding: 6px 10px; font-size: 11px; color: #fde68a; cursor: pointer; }
+.chat-suggestion:focus-visible { outline: 2px solid #fde68a; outline-offset: 3px; }
+.chat-suggestion:disabled { opacity: .5; cursor: not-allowed; }
 @media (min-width: 1024px) and (max-width: 1199px) {
   .results-grid { grid-template-columns: 160px minmax(0, 1fr) 290px; gap: 16px; }
   .route-sidebar, .trip-chat { padding: 16px; }
@@ -225,3 +228,5 @@ textarea.trip-input { resize: vertical; }
   .results-grid > .min-w-0 { order: 2; }
   .results-grid > .trip-chat { order: 3; }
 }
+
+.trip-edit { padding: 18px 22px; background: rgb(8 15 38 / .94); }

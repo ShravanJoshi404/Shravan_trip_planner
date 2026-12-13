@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ExchangeQuote, foreignBudgetINR, parseForeignMinor } from "@/lib/currency-contract";
+import type { ExchangeQuote as Quote } from "@/lib/currency-contract";
 import type { ReactNode } from "react";
-import { TripRequest, INTERESTS, MAX_TRAVELERS, MONTHS, TRAVELER_GROUPS, travelerCount, fieldErrorsFrom, parseBudget } from "@/lib/trip-request";
+import { TripRequest, INTERESTS, MAX_TRAVELERS, TRAVELER_GROUPS, travelerCount, fieldErrorsFrom, parseBudget, tripDays, latestTripEndDate } from "@/lib/trip-request";
 import { placeErrors, destinationTokens, matchDestination, matchCity } from "@/lib/india-places";
 import type { FieldErrors } from "@/lib/trip-request";
 import { useTrip } from "@/components/trip-provider";
 import { PlanningCoverage } from "@/components/planning-coverage";
 import type { Coverage } from "@/components/planning-coverage";
 
+const quoteExpired = (fetchedAt: number) => Date.now() - fetchedAt > 300000;
 const inputId = (path: string) => "trip-" + path.replaceAll(".", "-");
-const numeric = (value: string) => value === "" ? Number.NaN : Number(value);
 
 function Question({ path, label, help, error, children }: {
   path: string; label: string; help?: string; error?: string; children: ReactNode;
@@ -32,9 +34,31 @@ export function TripForm({ onGenerate, coverage }: {
   const { draft, edit: updateDraft, fieldErrors: serverErrors, phase } = useTrip();
   const busy = phase === "loading";
   const [localErrors, setLocalErrors] = useState<FieldErrors>({});
+  const [quoteState, setQuoteState] = useState<{ currency: string; quote: Quote | null; error: boolean; fetchedAt: number }>({ currency: "", quote: null, error: false, fetchedAt: 0 });
+  const [quoteRetry, setQuoteRetry] = useState(0);
+  const quote = quoteState.currency === draft.budgetCurrency ? quoteState.quote : null;
+  const quoteError = quoteState.currency === draft.budgetCurrency && quoteState.error;
+  const foreignMinor = parseForeignMinor(draft.budgetINR);
+  const convertedBudget = quote && Number.isFinite(foreignMinor) ? foreignBudgetINR(foreignMinor, quote.rate) : Number.NaN;
+  useEffect(() => {
+    if (draft.budgetCurrency === "INR") return;
+    const controller = new AbortController();
+    const currency = draft.budgetCurrency;
+    void (async () => {
+      try {
+        const response = await fetch("/api/currency?currency=" + currency, { signal: controller.signal, cache: "no-store" });
+        const parsed = ExchangeQuote.safeParse(await response.json());
+        if (!response.ok || !parsed.success) throw new Error("Rate unavailable");
+        if (!controller.signal.aborted) setQuoteState({ currency, quote: parsed.data, error: false, fetchedAt: Date.now() });
+      } catch { if (!controller.signal.aborted) setQuoteState({ currency, quote: null, error: true, fetchedAt: 0 }); }
+    })();
+    return () => controller.abort();
+  }, [draft.budgetCurrency, quoteRetry]);
   const errors = { ...localErrors, ...serverErrors };
   const corrections = destinationTokens(draft.regionOrCities).map((token) => ({ token, match: matchDestination(token) })).filter(({ match }) => match?.corrected);
   const startingMatch = matchCity(draft.startingCity);
+  const duration = tripDays(draft.startDate, draft.endDate);
+  const latestEndDate = latestTripEndDate(draft.startDate);
 
   useEffect(() => {
     const first = Object.keys(serverErrors)[0];
@@ -60,10 +84,23 @@ export function TripForm({ onGenerate, coverage }: {
 
   function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (draft.budgetCurrency !== "INR" && (!quote || quoteExpired(quoteState.fetchedAt))) {
+      setLocalErrors({ budgetINR: "Refresh the exchange rate before generating your trip." });
+      setQuoteState({ currency: "", quote: null, error: false, fetchedAt: 0 });
+      setQuoteRetry((n) => n + 1);
+      return;
+    }
+    if (draft.budgetCurrency !== "INR" && (!Number.isFinite(foreignMinor) || !Number.isFinite(convertedBudget) || convertedBudget < 1 || convertedBudget > 1_000_000_000)) {
+      setLocalErrors({ budgetINR: "Enter a positive amount with up to two decimal places and an INR equivalent within the supported budget." });
+      document.getElementById(inputId("budgetINR"))?.focus();
+      return;
+    }
+    const { budgetCurrency, ...formDraft } = draft;
     const parsed = TripRequest.safeParse({
-      ...draft,
-      month: numeric(draft.month), days: numeric(draft.days),
-      budgetINR: parseBudget(draft.budgetINR),
+      ...formDraft,
+      days: Number.isFinite(duration) ? Math.max(1, Math.min(4, duration)) : 1,
+      budgetINR: budgetCurrency === "INR" ? parseBudget(draft.budgetINR) : convertedBudget,
+      ...(budgetCurrency !== "INR" && quote && Number.isFinite(foreignMinor) ? { foreignBudget: { currency: budgetCurrency, amountMinorUnits: foreignMinor, quote } } : {}),
       otherInterests: draft.interests.includes("Other") ? draft.otherInterests : undefined,
     });
     if (!parsed.success) {
@@ -108,18 +145,19 @@ export function TripForm({ onGenerate, coverage }: {
               onChange={(event) => edit({ ...draft, startingCity: event.target.value })} />
           </Question>
           {startingMatch?.corrected && <p className="col-span-2 text-xs text-amber-100" role="status">Starting city recognized as {startingMatch.value.name}.</p>}
-          <Question path="month" label="Travel month" error={errors.month}>
-            <select {...control("month")} value={draft.month} onChange={(event) => edit({ ...draft, month: event.target.value })}>
-              <option value="">Choose a month</option>
-              {MONTHS.map((month, i) => <option key={month} value={i + 1}>{month}</option>)}
-            </select>
+          <Question path="startDate" label="Start date" error={errors.startDate}>
+            <input {...control("startDate")} type="date" value={draft.startDate}
+              onChange={(event) => {
+                const startDate = event.target.value;
+                const nextDuration = tripDays(startDate, draft.endDate);
+                edit({ ...draft, startDate, endDate: nextDuration >= 1 && nextDuration <= 4 ? draft.endDate : "" });
+              }} />
           </Question>
-          <Question path="days" label="Number of days" help="1–4 days in India." error={errors.days}>
-            <select {...control("days", true)} value={draft.days} onChange={(event) => edit({ ...draft, days: event.target.value })}>
-              <option value="">Choose trip length</option>
-              {[1, 2, 3, 4].map((day) => <option key={day} value={day}>{day} {day === 1 ? "day" : "days"}</option>)}
-            </select>
+          <Question path="endDate" label="End date" error={errors.endDate}>
+            <input {...control("endDate")} type="date" value={draft.endDate} min={latestEndDate ? draft.startDate : undefined} max={latestEndDate} disabled={!latestEndDate}
+              onChange={(event) => edit({ ...draft, endDate: event.target.value })} />
           </Question>
+          <p className="col-span-2 text-xs leading-5 text-slate-400" aria-live="polite">{Number.isFinite(duration) && duration >= 1 && duration <= 4 ? duration + (duration === 1 ? " day" : " days") + " including both dates" : "Choose a trip of 1-4 days, including both dates."}</p>
         </div>
         <PlanningCoverage coverage={coverage} />
       </fieldset>
@@ -157,7 +195,7 @@ export function TripForm({ onGenerate, coverage }: {
           {errors.travelers && <p id="trip-travelers-error" className="mt-2 text-sm text-rose-200">{errors.travelers}</p>}
         </div>
         <div className="mt-3">
-          <Question path="mobility" label="Mobility needs" help="Describe specific needs, or enter None." error={errors.mobility}>
+          <Question path="mobility" label="Mobility needs (optional)" help="Share any specific needs you would like us to consider." error={errors.mobility}>
             <textarea {...control("mobility", true)} value={draft.mobility} rows={2} maxLength={500}
               placeholder="Walking, access or rest needs"
               onChange={(event) => edit({ ...draft, mobility: event.target.value })} />
@@ -169,10 +207,15 @@ export function TripForm({ onGenerate, coverage }: {
         <legend className="mb-3 flex items-center gap-2 text-sm font-semibold">
           <span className="trip-step" aria-hidden="true">03</span>Your style
         </legend>
-        <Question path="budgetINR" label="Maximum group budget (INR)" help="Maximum for everyone, for the whole trip." error={errors.budgetINR}>
+        <label htmlFor="budget-currency" className="block text-sm font-medium text-slate-100">Budget currency</label>
+        <select id="budget-currency" className="trip-input mt-2" value={draft.budgetCurrency} onChange={(event) => edit({ ...draft, budgetCurrency: event.target.value as typeof draft.budgetCurrency, budgetINR: "" })}>
+          <option value="INR">Indian rupee (INR)</option><option value="USD">US dollar (USD)</option><option value="EUR">Euro (EUR)</option><option value="GBP">British pound (GBP)</option>
+        </select>
+        <Question path="budgetINR" label={"Maximum group budget (" + draft.budgetCurrency + ")"} help="Maximum for everyone, for the whole trip." error={errors.budgetINR}>
           <input {...control("budgetINR", true)} inputMode="numeric" value={draft.budgetINR} maxLength={20}
-            placeholder="₹ Total trip budget" onChange={(event) => edit({ ...draft, budgetINR: event.target.value })} />
+            placeholder="Total trip budget" onChange={(event) => edit({ ...draft, budgetINR: event.target.value })} />
         </Question>
+        {draft.budgetCurrency !== "INR" && <p className="mt-2 text-xs leading-5 text-slate-300" role="status">{quoteError ? <>Exchange rate unavailable. <button type="button" className="trip-text-button" onClick={() => { setQuoteState({ currency: "", quote: null, error: false, fetchedAt: 0 }); setQuoteRetry((n) => n + 1); }}>Retry rate</button> or choose INR.</> : !quote ? "Checking exchange rate..." : <>Estimated INR budget: {Number.isFinite(convertedBudget) ? "\u20b9" + convertedBudget.toLocaleString("en-IN") : "enter an amount"}. Reference rate dated {quote.date}; rates and actual costs may differ. <button type="button" className="trip-text-button" onClick={() => { setQuoteState({ currency: "", quote: null, error: false, fetchedAt: 0 }); setQuoteRetry((n) => n + 1); }}>Refresh rate</button></>}</p>}
         <details className="budget-notes mt-2 text-xs leading-5 text-slate-400">
           <summary className="trip-text-button">What does the budget include?</summary>
           <p className="mt-2">Accommodation, food, sightseeing and planned transport within India. Excludes international airfare, visas, insurance and purchases. Costs are predicted estimates; actual prices may vary.</p>
@@ -199,7 +242,7 @@ export function TripForm({ onGenerate, coverage }: {
         </div>}
       </fieldset>
       <div className="form-actions">
-        <button type="submit" className="trip-primary shrink-0" disabled={busy}>{busy ? "Generating trip…" : "Generate trip"} <span aria-hidden="true">→</span></button>
+        <button type="submit" className="trip-primary shrink-0" disabled={busy || (draft.budgetCurrency !== "INR" && !quote)}>{busy ? "Generating trip…" : "Generate trip"} <span aria-hidden="true">→</span></button>
         <p className="text-xs leading-5 text-slate-400">Generating sends your details to our AI planner. Predicted costs may vary. Return travel is not included.</p>
       </div>
     </form>

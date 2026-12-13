@@ -10,9 +10,9 @@ const planner = require("../lib/plan-itinerary.ts");
 const { providerProblem } = require("../lib/planning-error.ts");
 const { POST } = require("../app/api/itinerary/route.ts");
 
-test("request bounds enforce integer age-band counts, 1–15 total travellers and explicit group mobility", () => {
+test("request bounds enforce integer age-band counts, 1–15 total travellers and optional group mobility", () => {
   for (const count of [1, 15]) {
-    assert.equal(TripRequest.safeParse({ ...request, days: Math.min(count, 4), travelers: { children: 0, adults: count, elders: 0 } }).success, true);
+    assert.equal(TripRequest.safeParse({ ...request, days: Math.min(count, 4), endDate: "2027-12-0" + Math.min(count, 4), travelers: { children: 0, adults: count, elders: 0 } }).success, true);
   }
   const mixed = { children: 1, adults: 2, elders: 1 };
   assert.equal(TripRequest.safeParse({ ...request, travelers: mixed, mobility: "Uses a wheelchair; requires step-free access" }).success, true);
@@ -22,13 +22,21 @@ test("request bounds enforce integer age-band counts, 1–15 total travellers an
     { travelers: { children: -1, adults: 2, elders: 0 } },
     { travelers: { children: 0.5, adults: 1, elders: 0 } },
     { travelers: { adults: 1, elders: 0 } }, { mobility: "a".repeat(501) },
-    { travelers: [{ age: 40, mobility: "none" }] }, { mobility: "" }, { mobility: undefined },
-    { budgetINR: 0 }, { month: 0 }, { interests: [] }, { interests: ["Other"], otherInterests: " " }]) {
+    { travelers: [{ age: 40, mobility: "none" }] },
+    { budgetINR: 0 }, { startDate: "2027-02-30" }, { interests: [] }, { interests: ["Other"], otherInterests: " " }]) {
     assert.equal(TripRequest.safeParse({ ...request, ...change }).success, false);
   }
   assert.equal(prepareTrip({ ...request, mobility: "Needs frequent seated breaks" }).context.travelCeiling, 6);
   assert.equal(prepareTrip({ ...request, mobility: "Uses a wheelchair; requires step-free access" }).context.travelCeiling, 6);
   assert.equal(prepareTrip(request).context.travelCeiling, 8);
+  for (const mobility of ["", "   ", undefined]) {
+    const parsed = TripRequest.parse({ ...request, mobility });
+    assert.equal(parsed.mobility, "");
+    assert.equal(prepareTrip(parsed).context.travelCeiling, 8);
+  }
+  const withoutMobility = { ...request };
+  delete withoutMobility.mobility;
+  assert.equal(TripRequest.parse(withoutMobility).mobility, "");
 });
 
 test("INR input accepts Indian/international grouping and rejects malformed or fractional budgets", () => {
@@ -205,4 +213,37 @@ test("Bangalore, Mysore and Udupi have a feasible three-day reviewed route, subj
   assert.equal(prepareTrip({ ...trip, days: 2 }).ok, false);
   assert.equal(prepareTrip({ ...trip, mobility: "Needs frequent rest stops" }).ok, false);
   assert.equal(prepareTrip({ ...trip, startingCity: "Udupi" }).ok, false);
+});
+
+
+test("trip dates use inclusive calendar days and reject impossible, reversed, mismatched, or overlong ranges", () => {
+  const { tripDays, dateForDay, latestTripEndDate } = require("../lib/trip-request.ts");
+  assert.equal(latestTripEndDate("2028-02-28"), "2028-03-02");
+  assert.equal(latestTripEndDate("2027-12-30"), "2028-01-02");
+  assert.equal(latestTripEndDate("9999-12-31"), "9999-12-31");
+  assert.equal(latestTripEndDate(""), undefined);
+  assert.equal(latestTripEndDate("2027-02-29"), undefined);
+  assert.equal(tripDays("2028-02-28", "2028-03-01"), 3);
+  assert.equal(dateForDay("2028-02-28", 2), "2028-02-29");
+  assert.equal(tripDays("2027-12-31", "2028-01-02"), 3);
+  for (const values of [
+    { startDate: "2027-02-29", endDate: "2027-03-01", days: 2 },
+    { startDate: "", endDate: "2027-01-01", days: 1 },
+    { startDate: "2027-01-02", endDate: "2027-01-01", days: 1 },
+    { startDate: "2027-01-01", endDate: "2027-01-05", days: 4 },
+    { startDate: "2027-01-01", endDate: "2027-01-02", days: 3 },
+  ]) assert.equal(TripRequest.safeParse({ ...request, ...values }).success, false);
+  for (const values of [
+    { startDate: "2027-01-01", endDate: "2027-01-01", days: 1 },
+    { startDate: "2028-02-28", endDate: "2028-03-01", days: 3 },
+    { startDate: "2027-12-31", endDate: "2028-01-03", days: 4 },
+  ]) assert.equal(TripRequest.safeParse({ ...request, ...values }).success, true);
+});
+
+test("season reference follows each actual trip date across month and year boundaries", () => {
+  const trip = { ...request, startDate: "2027-12-31", endDate: "2028-01-01", days: 2, regionOrCities: "Delhi", startingCity: "Delhi" };
+  const result = prepareTrip(trip);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.context.seasons.map((entry) => [entry.day, entry.date]), [[1, "2027-12-31"], [2, "2028-01-01"]]);
+  assert.ok(result.context.seasons.every((entry) => entry.notes.length));
 });

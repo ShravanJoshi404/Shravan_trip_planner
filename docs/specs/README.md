@@ -148,3 +148,12 @@ See [Budget ceiling and group controls](mvp-06-budget-and-group-controls.md). Th
 
 ### Streaming trip chat
 [Refinement 11](mvp-11-streaming-trip-chat.md) adds contextual streaming chat on the right, keeps the static route flow on the left, and leaves day cards in the center. Chat does not apply itinerary changes.
+
+### Edit an itinerary
+[Refinement 14](mvp-14-edit-trip.md) adds an Edit trip control for applying a change discussed in chat, while the header returns to the form.
+
+### Trip dates
+[Refinement 15](mvp-15-trip-dates.md) replaces the month and duration selectors with start and end dates and derives the inclusive trip length.
+
+### Weather and currency
+[Refinement 16](mvp-16-itinerary-weather.md) adds day-card forecasts. [Refinement 17](mvp-17-currency-conversion.md) adds INR, USD, EUR and GBP budget estimates with dated reference rates.

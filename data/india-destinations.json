@@ -79,6 +79,13 @@
       "seasonProfile": "general"
     },
     {
+      "id": "udupi",
+      "name": "Udupi",
+      "region": "Karnataka",
+      "aliases": [],
+      "seasonProfile": "general"
+    },
+    {
       "id": "kochi",
       "name": "Kochi",
       "region": "Kerala",

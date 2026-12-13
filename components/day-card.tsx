@@ -10,7 +10,7 @@ export function DayCard({ day }: { day: ItineraryDay }) {
           <p className="mt-1 text-2xl font-semibold text-amber-200">{day.day}</p>
         </div>
         <div className="min-w-0">
-          <h3 id={"day-" + day.day + "-heading"} className="text-xl font-semibold break-words">{day.city}</h3>
+          <h3 id={"day-" + day.day + "-heading"} tabIndex={-1} className="day-heading text-xl font-semibold break-words">{day.city}</h3>
           <p className="mt-1 text-sm leading-6 text-slate-300">{day.theme}</p>
         </div>
       </div>

@@ -11,7 +11,7 @@ export function ItineraryView({ itinerary, request, stale, headingRef }: {
 }) {
   const cost = totalCost(itinerary);
   return (
-    <section className="mt-6 text-left" aria-labelledby="itinerary-heading">
+    <section className="text-left" aria-labelledby="itinerary-heading">
       {stale && <p role="status" className="mb-5 rounded-xl border border-amber-200/30 bg-amber-200/10 p-4 text-sm leading-6 text-amber-100">
         Previous draft · your trip details have changed. Choose Generate trip again to update this itinerary.
       </p>}

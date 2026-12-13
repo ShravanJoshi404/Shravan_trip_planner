@@ -49,7 +49,7 @@ flowchart LR
    npm run dev
    ```
 5. **See it.** Open [http://localhost:3000](http://localhost:3000). You should see **India Trip Planner** with a blank trip form.
-   Complete the form and choose **Generate trip**. A compact summary appears above the itinerary. Costs are predicted estimates; actual prices may vary.
+   Complete the form and choose **Generate trip**. The app opens /itinerary with a compact summary above the day-by-day plan and a route timeline on the right. Costs are predicted estimates; actual prices may vary.
 
 ### Put it online
 
@@ -135,7 +135,7 @@ ai-app-starter/
 ## MVP planning flow
 
 Enter a region or cities, Indian starting city, month, 1–4 days, 1–15 travellers
-with age-band counts and group mobility needs, an INR group budget, and interests. Choose **Generate trip** to start planning directly; a compact trip summary appears before the itinerary. Day cards show activities, travel and daily
+with age-band counts and group mobility needs, an INR group budget, and interests. Choose **Generate trip** to open the separate /itinerary page immediately. A compact summary appears at the top, followed by the day cards and a static trip-flow sidebar on the right. Day cards show activities, travel and daily
 predicted group cost estimates within your maximum budget. Actual prices may vary. Edit details to make a new draft; cancel/retry preserves answers.
 
 The existing Flash-Lite model is configured only in lib/model.ts; its key stays
@@ -245,3 +245,24 @@ Traveller counts use visible up/down arrows or direct numeric entry, with a comb
 
 ## Scenic background
 The page uses a locally stored, compressed Taj Mahal photo by Nelson C Simon (CC BY-SA 4.0). A viewport-sized image and dark overlay preserve the landscape and readability on long pages. Source, licence and resizing/cropping notes are in public/background-attribution.txt; a linked credit appears at the bottom of the page.
+
+## Form and results pages
+The initial form uses three compact columns and fits a typical laptop viewport (verified at 1366x768 and 1440x900). Narrow screens, zoom, validation messages and expanded help can scroll naturally.
+
+Generate trip opens /itinerary while planning. The summary stays at the top; generated day cards appear below, beside a start-to-finish route timeline. Each day in the timeline links to its card. The sidebar has no internal scrollbar and moves in normal page flow; it appears on the left on desktop and above the itinerary on phones. Edit trip returns to the populated form. Browser back/forward preserves the current draft and result without another model call.
+
+Trip state is held only in memory in a provider shared by both routes; trip details are not stored in the URL or browser storage. A full refresh or a direct visit to /itinerary shows a start-trip message. Cancellation, correction links, retries and prior-result preservation remain available. The Taj Mahal background and its credit are shared by both pages.
+
+The compact summary labels the requested Destination separately from the Starting city. A region such as Assam is a planning area, not a separate transfer from a city already within it. The reviewed Assam catalogue currently contains Guwahati; actual planned cities and transfers are shown in the day cards and trip flow.
+
+
+## Follow-up trip chat
+The results page has a static route flow on the left, day cards in the center, and Ask about your trip on the right. On phones, these stack in that order. Only the bounded chat transcript scrolls internally.
+
+Chat uses useChat from @ai-sdk/react 4.0.201 and POST /api/chat with the shared Gemini Flash-Lite model. Questions and replies stream as plain text. Stop keeps an incomplete reply; Retry replaces that reply without duplicating the question. Answers explain the displayed trip and suggest changes in words; use Edit trip and generate again to update the cards. All costs are predicted estimates.
+
+The server accepts text-only history (20 messages, 2,000 characters each, 64 KiB total UTF-8 body), validates the original request and itinerary against local India/season/route data, and uses a 30-second timeout with one provider attempt. Safe errors are returned before or during streaming. These bounds do not replace public-endpoint rate limiting.
+
+Conversation and the draft remain in memory across client navigation. Leaving results stops the stream. Failed generation retains the previous conversation; successful generation starts a new one. Refresh clears them. No chat persistence, tools, bookings, attachments or web search are included.
+
+Run npm test for planner and chat contract/API tests. Production builds must also pass with the Gemini key unset.

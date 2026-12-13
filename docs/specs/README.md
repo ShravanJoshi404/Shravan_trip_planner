@@ -139,3 +139,12 @@ See [Budget ceiling and group controls](mvp-06-budget-and-group-controls.md). Th
 
 ### Taj Mahal background
 [Refinement 9](mvp-09-taj-mahal-background.md) replaces Munnar with the Taj Mahal at the user's request, retaining the local asset, dark overlay, responsive crop and photo credit.
+
+### Two-page flow and route timeline
+[Refinement 10](mvp-10-two-page-flow-and-timeline.md) moves generation/results to /itinerary, compacts the initial form to fit a laptop viewport, and adds a trip-flow sidebar (moved to the left by refinement 11). It supersedes the earlier single-page form/results placement. Drafts/results persist in memory across client navigation, with an explicit empty state after refresh.
+
+### Static sidebar and destination labels
+[Refinement 12](mvp-12-static-sidebar-and-clear-destinations.md) implements the requested static, non-scrollable sidebar and distinguishes a requested region from the starting city in the summary. The chat feature was subsequently approved.
+
+### Streaming trip chat
+[Refinement 11](mvp-11-streaming-trip-chat.md) adds contextual streaming chat on the right, keeps the static route flow on the left, and leaves day cards in the center. Chat does not apply itinerary changes.

@@ -88,3 +88,6 @@ COSTS AND BUDGET
 Each day and the total show one predicted INR cost estimate for the whole group.
 The predicted total must be at or below the entered maximum group budget; over-budget drafts are rejected.
 These are predictions, not live quotes or guaranteed prices. Actual prices may vary. Confirm prices before booking.
+
+UDUPI ROUTE
+Mysuru to Udupi is a one-way road planning range of 6-8 hours from the Airo Rentals route guide: https://airorentals.com/trips/mysuru-to-udupi. Rain, ghat roads and breaks can add time; check current conditions. Reverse routes are not inferred. The existing 6-hour mobility ceiling can rule this journey out.

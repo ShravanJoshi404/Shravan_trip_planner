@@ -6,7 +6,7 @@ export type Coverage = {
 
 export function PlanningCoverage({ coverage }: { coverage: Coverage }) {
   return (
-    <details className="mt-6 rounded-2xl border border-white/10 bg-slate-950/30 p-4 text-left text-xs text-slate-400">
+    <details className="planning-coverage mt-6 rounded-2xl border border-white/10 bg-slate-950/30 p-4 text-left text-xs text-slate-400">
       <summary className="cursor-pointer font-medium text-slate-200">Current destination &amp; route coverage</summary>
       <p className="mt-4 leading-6">Start in one of these cities for a local stay, or use a listed one-way connection. More routes are being reviewed.</p>
       <p className="mt-2 leading-6 text-slate-300">{coverage.cities.join(" · ")}</p>

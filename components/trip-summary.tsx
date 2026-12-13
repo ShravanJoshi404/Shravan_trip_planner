@@ -6,10 +6,10 @@ export function TripSummary({ request }: { request: TripRequest }) {
   const count = travelerCount(request.travelers);
   return (
     <div className="text-sm">
-      <p className="font-medium break-words text-slate-100">
-        <span className="sr-only">Starting city: </span>{request.startingCity}
-        <span aria-hidden="true"> → </span><span className="sr-only">. Destination: </span>{request.regionOrCities}
-      </p>
+      <dl className="flex flex-wrap gap-x-5 gap-y-1 leading-6 text-slate-100">
+        <div className="min-w-0 break-words"><dt className="inline text-xs text-slate-400">Destination: </dt><dd className="inline font-medium">{request.regionOrCities}</dd></div>
+        <div className="min-w-0 break-words"><dt className="inline text-xs text-slate-400">Starting city: </dt><dd className="inline font-medium">{request.startingCity}</dd></div>
+      </dl>
       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs leading-6 text-slate-300" aria-label="Trip overview">
         <li>{MONTHS[request.month - 1]} · {request.days} {request.days === 1 ? "day" : "days"}</li>
         <li>{count} {count === 1 ? "traveller" : "travellers"}</li>

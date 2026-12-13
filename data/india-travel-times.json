@@ -39,6 +39,18 @@
       "basis": "Destination master plan cites 75 minutes on the improved corridor versus an older 3-hour journey. Range includes city access and a conservative 4-hour planning ceiling; not an airport pickup estimate."
     },
     {
+      "from": "mysuru",
+      "to": "udupi",
+      "mode": "road",
+      "hours": {
+        "min": 6,
+        "max": 8
+      },
+      "sourceURL": "https://airorentals.com/trips/mysuru-to-udupi",
+      "publisher": "Airo Rentals route guide",
+      "basis": "Route guide estimates 6-8 hours by road; allow extra for rain, ghat roads and breaks, and confirm current conditions."
+    },
+    {
       "from": "chennai",
       "to": "mamallapuram",
       "mode": "road",

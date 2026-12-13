@@ -182,3 +182,27 @@ test("API success, missing key, provider quota and timeout use the agreed envelo
     else process.env.GOOGLE_GENERATIVE_AI_API_KEY = key;
   }
 });
+
+test("place matching handles aliases and one unambiguous typo without guessing unknown or ambiguous destinations", () => {
+  const { matchCity, matchDestination, placeErrors } = require("../lib/india-places.ts");
+  assert.equal(matchCity("Banglore").value.name, "Bengaluru");
+  assert.equal(matchCity("Mysroe").value.name, "Mysuru");
+  assert.equal(matchDestination("Karnatka").name, "Karnataka");
+  assert.equal(matchDestination("Udupi").name, "Udupi");
+  assert.equal(matchDestination("Deli"), undefined);
+  assert.ok(placeErrors("Bangalore, Mysore, Paris", "Bangalore").regionOrCities.includes("Paris"));
+  assert.ok(placeErrors("Kochi", "London").startingCity);
+  assert.deepEqual(placeErrors("Banglore, Mysroe, Udupi", "Banglore"), {});
+});
+
+test("Bangalore, Mysore and Udupi have a feasible three-day reviewed route, subject to mobility ceiling", () => {
+  const trip = { ...request, regionOrCities: "Banglore, Mysroe, Udupi", startingCity: "Banglore", days: 3, mobility: "none" };
+  const prepared = prepareTrip(trip);
+  assert.equal(prepared.ok, true);
+  assert.deepEqual(prepared.context.suggestedRoute, ["Bengaluru", "Mysuru", "Udupi"]);
+  const longLeg = prepared.context.edges.find((edge) => edge.from === "mysuru" && edge.to === "udupi");
+  assert.equal(longLeg.hours.max, 8);
+  assert.equal(prepareTrip({ ...trip, days: 2 }).ok, false);
+  assert.equal(prepareTrip({ ...trip, mobility: "Needs frequent rest stops" }).ok, false);
+  assert.equal(prepareTrip({ ...trip, startingCity: "Udupi" }).ok, false);
+});

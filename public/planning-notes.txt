@@ -1,0 +1,90 @@
+PLANNING REFERENCE NOTES
+
+Reviewed: 2026-12-12
+Coverage: 22 listed cities across multiple regions; the catalogue is not a claim
+that every Indian city or intercity connection has been reviewed. A region name
+resolves only to its currently covered cities. Unsupported input is rejected
+before a model call. No default trip or example itinerary is displayed.
+
+SEASONS
+India Meteorological Department, Forecasters' Guide, printed page 8:
+https://www.imdpune.gov.in/Reports/forecaster_guide.pdf
+The file supplies broad seasonal patterns and cautionary planning advice, not
+a live forecast, exact temperatures, a guarantee of suitability, or venue access.
+All 12 months are represented through four seasonal periods. Regional profile
+flags distinguish northern fog, southeast northeast-monsoon rain, and hill-road
+flexibility. City/profile assignments and advice are editorial planning summaries.
+
+DESTINATIONS
+The Ministry of Tourism's Incredible India destination directory supplies factual
+city/state naming context:
+https://www.incredibleindia.gov.in/en/destinations
+Names/aliases and profile assignments are curated locally, not copied map data.
+Some aliases (e.g. a region versus a city) are deliberately not inferred.
+
+TRAVEL ESTIMATES
+Only the explicitly directed connections below are available. No reverse journey,
+flight, rail timetable, or missing city pair is inferred. The planner uses the
+upper range for conservative scheduling. Travel beyond the reference catalogue
+must be researched before being enabled. Ranges are not live traffic forecasts.
+
+mumbai -> pune
+  Estimated hours: 3–4
+  Source: Department of Tourism, Government of Maharashtra
+  https://maharashtratourism.gov.in/districts/pune/
+  Basis: Published expressway journey 2–3 hours; add 1 hour for urban access, a break and planning margin.
+
+kochi -> munnar
+  Estimated hours: 4.5–6
+  Source: District Idukki, Government of Kerala
+  https://idukki.nic.in/en/tourist-place/munnar/
+  Basis: Published road journey about 4.5 hours; upper estimate adds 1.5 hours for access, breaks and planning margin.
+
+bengaluru -> mysuru
+  Estimated hours: 2.75–4
+  Source: Ministry of Tourism, Swadesh Darshan 2.0
+  https://sd2.tourism.gov.in/DocumentRepoFiles/MasterPlan/MPa64f6df3-6ea0-4879-91c3-a438419a1eac.pdf
+  Basis: Destination master plan cites 75 minutes on the improved corridor versus an older 3-hour journey. Range includes city access and a conservative 4-hour planning ceiling; not an airport pickup estimate.
+
+chennai -> mamallapuram
+  Estimated hours: 2–2.5
+  Source: IIT Madras, ICFMCF 2026 visitor guide
+  https://www.iitk.ac.in/doms/icfmcf/assets/data/Visitors-Guide.pdf
+  Basis: Published drive 1–1.5 hours; add 1 hour for city access, a break and planning margin.
+
+delhi -> agra
+  Estimated hours: 3–4
+  Source: The Leela Palace New Delhi factsheet
+  https://stwetuproduction.blob.core.windows.net/azure-blob-resources-wetu-production/Resources/40166/new-delhi-factsheet.pdf
+  Basis: Historical hotel factsheet gives 3 hours by car; upper estimate adds 1 hour. This is a historical baseline, not a current timetable.
+
+delhi -> jaipur
+  Estimated hours: 5–6
+  Source: The Leela Palace New Delhi factsheet
+  https://stwetuproduction.blob.core.windows.net/azure-blob-resources-wetu-production/Resources/40166/new-delhi-factsheet.pdf
+  Basis: Historical hotel factsheet gives 5 hours by car; upper estimate adds 1 hour. This is a historical baseline, not a current timetable.
+
+SOURCE TERMS
+These files contain original short factual summaries, source links, and clearly
+identified editorial buffers. They do not redistribute source PDFs, images,
+articles, timetables, or copied bulk datasets. Source publishers retain rights
+to their original material.
+
+COSTS
+Day costs are model-generated group estimates in INR, not live supplier prices.
+Accommodation, meals, activities, and stated in-India transport are included.
+International airfare, visas, insurance, shopping, and unplanned return travel
+are excluded. Confirm actual availability, accessibility, and prices separately.
+
+MAINTENANCE
+Reference data lives in data/india-destinations.json, india-seasons.json, and
+india-travel-times.json. lib/travel-reference.ts validates data, full-month
+coverage, IDs and edges. Refresh sources and review notes before expanding
+coverage. Dates record this review, not the publication date of each source.
+The two Delhi road baselines are historical hotel factsheet estimates; their
+planning margins do not turn them into current timetable or traffic data.
+
+COSTS AND BUDGET
+Each day and the total show one predicted INR cost estimate for the whole group.
+The predicted total must be at or below the entered maximum group budget; over-budget drafts are rejected.
+These are predictions, not live quotes or guaranteed prices. Actual prices may vary. Confirm prices before booking.

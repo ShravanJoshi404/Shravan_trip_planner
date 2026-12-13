@@ -1,0 +1,28 @@
+CURRENT BACKGROUND PHOTO
+Title: Reflection of the Taj Mahal
+Photographer: Nelson C Simon (Nelsoncsimon)
+Location: Taj Mahal, Agra, India
+Date: 10 September 2017
+Source: https://commons.wikimedia.org/wiki/File:Reflection_of_the_Taj_Mahal.jpg
+Original file: https://upload.wikimedia.org/wikipedia/commons/4/4b/Reflection_of_the_Taj_Mahal.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+Local asset: /images/taj-mahal.webp
+The locally adapted image is distributed under CC BY-SA 4.0.
+Modifications: Resized to 1920 pixels wide and re-encoded as WebP. The page applies responsive cover cropping and a dark CSS overlay. No endorsement by the photographer is implied.
+Downloaded: 2026-12-12
+
+PREVIOUS ASSET (RETAINED, NOT DISPLAYED)
+BACKGROUND PHOTO
+Title: Tea plantation in Munnar
+Photographer: Jakub Michankow (FullofTravel / glowform)
+Location: Munnar, Kerala, India
+Date: 7 November 2009
+Source: https://commons.wikimedia.org/wiki/File:Tea_plantation_in_Munnar.jpg
+Original photograph: https://www.flickr.com/photos/41070859@N06/5743544053
+Original file: https://upload.wikimedia.org/wikipedia/commons/9/9d/Tea_plantation_in_Munnar.jpg
+License: Creative Commons Attribution 2.0 Generic (CC BY 2.0)
+License URL: https://creativecommons.org/licenses/by/2.0/
+Local asset: /images/munnar-tea-hills.webp
+Modifications: Resized to 1920 pixels wide, re-encoded as WebP. The page applies responsive cover cropping and a dark CSS overlay. No endorsement by the photographer is implied.
+Downloaded: 2026-12-12

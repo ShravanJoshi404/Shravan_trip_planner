@@ -60,3 +60,82 @@ As a traveller, I want to enter where and when I'm going, so that the planner kn
 - **Keep "Done when" testable.** "The form is nice" can't be checked. "When I leave the city empty, I see 'Start city is required'" can.
 - **Small specs ship.** If you have more than about 5 "Done when" lines, split the spec in two.
 - **The spec is the source of truth.** If you change your mind mid-build, update the spec first, then ask the AI to follow it.
+
+---
+
+## Trip planner: five specifications for review
+
+**Current state: All five implemented and locally verified; Status Done. Reference-data coverage continues to expand.**
+
+These specifications follow docs/spec-template.md. Read them in order; each adds
+one part of the same app. User feedback is recorded in the approved specifications.
+
+| Order | Specification | Owns | Depends on |
+| --- | --- | --- | --- |
+| 1 | [Product flow and itinerary contract](m1-01-product-and-itinerary-contract.md) | App interaction flow, Itinerary schema, estimated-cost meaning | Nothing |
+| 2 | [Trip form and missing-information questions](m1-02-trip-form.md) | Required questions, TripRequest, direct destination entry | 1 |
+| 3 | [Travel reference data](m2-03-travel-reference-data.md) | Season guidance, journey ranges, destination coverage | 1–2 |
+| 4 | [Gemini planning backend](m2-04-gemini-planning-backend.md) | Exact prompt, structured generation, API, output checks/errors | 1–3 |
+| 5 | [Day cards and complete flow](m3-05-itinerary-cards-and-flow.md) | Results, loading/retry/cancellation, editing, accessibility | 1–4 |
+
+### Confirmed
+- Budget entry is INR only for the first release.
+- The MVP begins with a trip form; the map is deferred until after the MVP.
+- Existing map assets do not determine the MVP contracts, UI, or implementation order.
+- No application coding before product-spec approval.
+- Preserve the supplied system prompt in lib/prompts.ts.
+- Use the requested Itinerary fields and structured Gemini output.
+- During implementation, run npm run build after every small task.
+
+### Approved decisions
+- estCostINR is one whole-group daily predicted INR estimate. Its sum must not exceed the maximum budget. Actual prices may vary.
+- First-release duration is 1–4 days, and group size is 1–15 travellers.
+- Starting city, child/adult/elder counts, and group mobility requirements are explicit inputs.
+- Rajasthan is an example only. There is no Rajasthan-only pilot restriction.
+  The product targets India; actual supported routes depend on verified data.
+- Season and travel-time datasets are a work in progress. Track gaps, and do not
+  replace missing reference facts with invented values.
+- Keep the existing Gemini Flash-Lite selection, imported through GEMINI_MODEL
+  from lib/model.ts. Do not change to full Flash.
+- Budget entry remains INR only. Daily costs cover the entire group.
+- The existing budget scope and trip-end assumptions are documented in spec 1.
+- Keep the map deferred until after the MVP.
+
+### Implementation sequence
+Contracts → form and missing questions → reference data → Flash-Lite backend →
+day cards and complete flow. Implement small tasks in dependency order and run
+npm run build after every task. Reference-data readiness is a separate check
+from spec approval. Approval does not itself request a commit, push, or deployment.
+
+### Iteration 2 changes
+Removed the map entry, map handoff, geometry identifiers, and map-specific tasks
+from the five MVP specs. The independent form → validation → backend → day cards
+flow is now the complete MVP. The map may be reconsidered after the MVP is built.
+
+### Iteration 3 approval record
+Recorded the user's approvals: min/max cost ranges; required starting-city,
+age and mobility inputs; Rajasthan as an example rather than a pilot; 1–4 day
+and 1–4 traveller limits; and the existing Flash-Lite model. All five specs
+were approved; implementation acceptance checks are now recorded in each spec.
+
+### Implementation outcome
+The MVP is now form → review → reference preflight → Flash-Lite structured output
+→ validated day cards. There is no map integration or example itinerary on the
+page. Builds were run after each implementation step. npm test, lint, desktop/
+mobile interaction checks and real generation were verified locally.
+No commit, push or deployment was requested.
+
+### Traveller controls refinement
+The user requested child (under 17), adult (17–65), and elder (over 65) count dropdowns, with one mobility dropdown for the group. This supersedes the earlier individual-age/per-person mobility decision; the combined limit remains 1–4 travellers.
+
+### Current refinement (supersedes earlier cost/group controls)
+See [Budget ceiling and group controls](mvp-06-budget-and-group-controls.md). The user requested a single predicted estimate instead of a range, an enforced maximum predicted total, 15 travellers, up/down count controls, free-text mobility, India-only destination errors, and removal of the quote feature. Earlier iteration records describe the historical design.
+
+### Direct generation and compact summary
+[Refinement 7](mvp-07-direct-generation-and-compact-summary.md) supersedes the separate review stage. Generate trip submits valid form answers immediately; a compact recap with optional preferences appears before the itinerary.
+
+### Scenic background
+[Refinement 8](mvp-08-munnar-background.md) records the selected Munnar tea-hill background, local photo asset, dark overlay and credit.
+
+### Taj Mahal background
+[Refinement 9](mvp-09-taj-mahal-background.md) replaces Munnar with the Taj Mahal at the user's request, retaining the local asset, dark overlay, responsive crop and photo credit.

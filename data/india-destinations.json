@@ -1,0 +1,189 @@
+{
+  "reviewedAt": "2026-12-12",
+  "source": "https://www.incredibleindia.gov.in/en/destinations",
+  "cities": [
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "region": "Delhi",
+      "aliases": [
+        "New Delhi"
+      ],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "agra",
+      "name": "Agra",
+      "region": "Uttar Pradesh",
+      "aliases": [],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "varanasi",
+      "name": "Varanasi",
+      "region": "Uttar Pradesh",
+      "aliases": [
+        "Banaras",
+        "Benares"
+      ],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "jaipur",
+      "name": "Jaipur",
+      "region": "Rajasthan",
+      "aliases": [],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "udaipur",
+      "name": "Udaipur",
+      "region": "Rajasthan",
+      "aliases": [],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "region": "Maharashtra",
+      "aliases": [
+        "Bombay"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "pune",
+      "name": "Pune",
+      "region": "Maharashtra",
+      "aliases": [
+        "Poona"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "bengaluru",
+      "name": "Bengaluru",
+      "region": "Karnataka",
+      "aliases": [
+        "Bangalore"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "mysuru",
+      "name": "Mysuru",
+      "region": "Karnataka",
+      "aliases": [
+        "Mysore"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "kochi",
+      "name": "Kochi",
+      "region": "Kerala",
+      "aliases": [
+        "Cochin",
+        "Ernakulam"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "munnar",
+      "name": "Munnar",
+      "region": "Kerala",
+      "aliases": [],
+      "seasonProfile": "hills"
+    },
+    {
+      "id": "chennai",
+      "name": "Chennai",
+      "region": "Tamil Nadu",
+      "aliases": [
+        "Madras"
+      ],
+      "seasonProfile": "southeast"
+    },
+    {
+      "id": "mamallapuram",
+      "name": "Mamallapuram",
+      "region": "Tamil Nadu",
+      "aliases": [
+        "Mahabalipuram"
+      ],
+      "seasonProfile": "southeast"
+    },
+    {
+      "id": "panaji",
+      "name": "Panaji",
+      "region": "Goa",
+      "aliases": [
+        "Panjim"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "hyderabad",
+      "name": "Hyderabad",
+      "region": "Telangana",
+      "aliases": [],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "kolkata",
+      "name": "Kolkata",
+      "region": "West Bengal",
+      "aliases": [
+        "Calcutta"
+      ],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "ahmedabad",
+      "name": "Ahmedabad",
+      "region": "Gujarat",
+      "aliases": [],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "amritsar",
+      "name": "Amritsar",
+      "region": "Punjab",
+      "aliases": [],
+      "seasonProfile": "north"
+    },
+    {
+      "id": "bhubaneswar",
+      "name": "Bhubaneswar",
+      "region": "Odisha",
+      "aliases": [],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "puri",
+      "name": "Puri",
+      "region": "Odisha",
+      "aliases": [],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "guwahati",
+      "name": "Guwahati",
+      "region": "Assam",
+      "aliases": [],
+      "seasonProfile": "general"
+    },
+    {
+      "id": "shillong",
+      "name": "Shillong",
+      "region": "Meghalaya",
+      "aliases": [],
+      "seasonProfile": "hills"
+    }
+  ],
+  "regionAliases": {
+    "orissa": "Odisha",
+    "uttarpradesh": "Uttar Pradesh",
+    "tamilnadu": "Tamil Nadu"
+  }
+}

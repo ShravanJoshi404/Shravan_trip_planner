@@ -46,8 +46,9 @@ Every feature starts from a one-page spec in `docs/specs/` (copied from `docs/sp
 - `npm run dev`: local dev server at http://localhost:3000
 - `npm run build`: production build (must pass with no key)
 - `npm run lint`: ESLint
+- `npm test`: planner contracts, reference coverage, grounding, and API error checks
+- `POST /api/itinerary`: validate a trip request and generate a structured, reference-checked itinerary
 - `GET /api/health`: checks the Gemini key with one tiny call
-- `POST /api/quote`: asks Gemini for a famous quote (used by the home page's "Show me a quote" button)
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -25,15 +25,103 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/*
- * Landing page background: Mysore Palace at night.
- * A deep indigo sky that warms into the gold glow of the palace lights.
- * Layers are listed top first.
- */
-.bg-palace-night {
-  background-color: #0b1026;
-  background-image:
-    radial-gradient(ellipse 70% 35% at 50% 105%, rgb(252 211 77 / 0.55), transparent 70%),
-    radial-gradient(ellipse 110% 55% at 50% 110%, rgb(234 88 12 / 0.45), transparent 75%),
-    linear-gradient(to bottom, #0b1026 0%, #1e1b4b 50%, #3b1d4a 78%, #7c2d12 100%);
+/* A viewport-sized scenic photo stays scenic even as the itinerary grows. */
+.bg-scenic { background-color: #081b1b; }
+.scenic-shade {
+  background: linear-gradient(to bottom, rgb(5 15 23 / .64), rgb(5 15 23 / .42) 42%, rgb(5 15 23 / .68));
 }
+
+/* Native SVG map: keep labels legible on phones with a local scroll area. */
+.india-map-svg {
+  min-width: 780px;
+  overflow: hidden;
+}
+.india-map-scroll {
+  scrollbar-color: #64748b #0f172a;
+}
+.india-map-camera {
+  transform-origin: 0 0;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.india-map-region {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 250ms ease;
+}
+.india-map-shape {
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+.india-map-region:hover .india-map-shape,
+.india-map-region:focus-visible .india-map-shape {
+  fill: #c59543;
+  stroke: #fff1b8;
+  stroke-width: 2.5px;
+}
+.india-map-region.is-selected .india-map-shape {
+  fill: #fcd34d;
+}
+.india-map-region:focus-visible .india-map-shape {
+  stroke-width: 4px;
+}
+.india-map-label {
+  cursor: pointer;
+}
+.india-map-name {
+  fill: #f1f5f9;
+  stroke: #111b30;
+  stroke-width: 4px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.india-map-label:hover .india-map-name {
+  fill: #fde68a;
+}
+.map-control:focus-visible,
+.india-map-scroll:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .india-map-camera,
+  .india-map-region,
+  .india-map-shape {
+    transition: none;
+  }
+}
+.india-map-svg.is-zoomed { min-width: 0; }
+
+/* Form and itinerary surfaces share the landing page's indigo and amber palette. */
+.trip-panel { border: 1px solid rgb(255 255 255 / .14); border-radius: 24px; background: rgb(8 15 38 / .76); box-shadow: 0 18px 60px rgb(0 0 0 / .12); }
+.trip-eyebrow { color: #fde68a; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.trip-step { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid rgb(252 211 77 / .25); border-radius: 9px; background: rgb(252 211 77 / .07); color: #fde68a; font-size: 11px; }
+.trip-input { display: block; width: 100%; min-width: 0; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; background: #111d36; padding: 12px 14px; color: #f8fafc; font-size: 14px; line-height: 1.5; color-scheme: dark; }
+.trip-input::placeholder { color: #8897b2; }
+.trip-input[aria-invalid="true"] { border-color: #fda4af; }
+.trip-input:focus-visible, .trip-primary:focus-visible, .trip-secondary:focus-visible, .trip-text-button:focus-visible { outline: 2px solid #fde68a; outline-offset: 3px; }
+.trip-primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border-radius: 999px; background: #fcd34d; color: #111827; padding: 12px 24px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.trip-primary:hover { background: #fde68a; }
+.trip-secondary { display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgb(255 255 255 / .25); border-radius: 999px; padding: 9px 16px; color: #e2e8f0; cursor: pointer; }
+.trip-secondary:hover { background: rgb(255 255 255 / .06); }
+.trip-primary:disabled, .trip-secondary:disabled { cursor: not-allowed; opacity: .5; }
+.trip-text-button { cursor: pointer; color: #fde68a; text-decoration: underline; text-underline-offset: 4px; }
+.trip-interest { position: relative; display: flex; align-items: center; cursor: pointer; }
+.trip-interest input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.trip-interest span { border: 1px solid rgb(255 255 255 / .18); border-radius: 999px; padding: 9px 14px; color: #cbd5e1; font-size: 13px; }
+.trip-interest input:checked + span { color: #fde68a; background: rgb(252 211 77 / .1); border-color: rgb(252 211 77 / .6); }
+.trip-interest input:focus-visible + span { outline: 2px solid #fde68a; outline-offset: 3px; }
+/* Always-visible arrows make traveller counts easy to change on touch and desktop. */
+.trip-counter { display: grid; grid-template-columns: minmax(0, 1fr) 44px; overflow: hidden; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; background: #111d36; }
+.trip-counter:focus-within { outline: 2px solid #fde68a; outline-offset: 3px; }
+.trip-counter .trip-input { margin-top: 0; border: 0; border-radius: 0; text-align: center; font-size: 18px; appearance: textfield; -moz-appearance: textfield; }
+.trip-counter .trip-input::-webkit-inner-spin-button, .trip-counter .trip-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.trip-counter-arrows { display: grid; grid-template-rows: 1fr 1fr; border-left: 1px solid rgb(255 255 255 / .15); }
+.trip-counter button { min-height: 32px; cursor: pointer; color: #fde68a; font-size: 11px; }
+.trip-counter button + button { border-top: 1px solid rgb(255 255 255 / .15); }
+.trip-counter button:hover { background: rgb(252 211 77 / .1); }
+.trip-counter button:focus-visible { outline: 2px solid #fde68a; outline-offset: -3px; }
+.trip-counter button:disabled { opacity: .35; cursor: not-allowed; }
+textarea.trip-input { resize: vertical; }

@@ -1,6 +1,8 @@
 # Spec: Famous quotes
 **Milestone:** M0 · **Status:** Done
 
+> Feature removed from the page and backend at the user's request. This is a historical specification; see mvp-06-budget-and-group-controls.md.
+
 ## Why
 Replace the joke demo with famous personalities' quotes.
 

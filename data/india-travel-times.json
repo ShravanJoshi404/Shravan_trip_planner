@@ -1,0 +1,78 @@
+{
+  "reviewedAt": "2026-12-12",
+  "assumptions": "One-way planning estimates from city starting points. Upper bounds include stated editorial buffers, not live traffic. Reverse links are not implied. Check with an operator for actual conditions.",
+  "edges": [
+    {
+      "from": "mumbai",
+      "to": "pune",
+      "mode": "road",
+      "hours": {
+        "min": 3,
+        "max": 4
+      },
+      "sourceURL": "https://maharashtratourism.gov.in/districts/pune/",
+      "publisher": "Department of Tourism, Government of Maharashtra",
+      "basis": "Published expressway journey 2–3 hours; add 1 hour for urban access, a break and planning margin."
+    },
+    {
+      "from": "kochi",
+      "to": "munnar",
+      "mode": "road",
+      "hours": {
+        "min": 4.5,
+        "max": 6
+      },
+      "sourceURL": "https://idukki.nic.in/en/tourist-place/munnar/",
+      "publisher": "District Idukki, Government of Kerala",
+      "basis": "Published road journey about 4.5 hours; upper estimate adds 1.5 hours for access, breaks and planning margin."
+    },
+    {
+      "from": "bengaluru",
+      "to": "mysuru",
+      "mode": "road",
+      "hours": {
+        "min": 2.75,
+        "max": 4
+      },
+      "sourceURL": "https://sd2.tourism.gov.in/DocumentRepoFiles/MasterPlan/MPa64f6df3-6ea0-4879-91c3-a438419a1eac.pdf",
+      "publisher": "Ministry of Tourism, Swadesh Darshan 2.0",
+      "basis": "Destination master plan cites 75 minutes on the improved corridor versus an older 3-hour journey. Range includes city access and a conservative 4-hour planning ceiling; not an airport pickup estimate."
+    },
+    {
+      "from": "chennai",
+      "to": "mamallapuram",
+      "mode": "road",
+      "hours": {
+        "min": 2,
+        "max": 2.5
+      },
+      "sourceURL": "https://www.iitk.ac.in/doms/icfmcf/assets/data/Visitors-Guide.pdf",
+      "publisher": "IIT Madras, ICFMCF 2026 visitor guide",
+      "basis": "Published drive 1–1.5 hours; add 1 hour for city access, a break and planning margin."
+    },
+    {
+      "from": "delhi",
+      "to": "agra",
+      "mode": "road",
+      "hours": {
+        "min": 3,
+        "max": 4
+      },
+      "sourceURL": "https://stwetuproduction.blob.core.windows.net/azure-blob-resources-wetu-production/Resources/40166/new-delhi-factsheet.pdf",
+      "publisher": "The Leela Palace New Delhi factsheet",
+      "basis": "Historical hotel factsheet gives 3 hours by car; upper estimate adds 1 hour. This is a historical baseline, not a current timetable."
+    },
+    {
+      "from": "delhi",
+      "to": "jaipur",
+      "mode": "road",
+      "hours": {
+        "min": 5,
+        "max": 6
+      },
+      "sourceURL": "https://stwetuproduction.blob.core.windows.net/azure-blob-resources-wetu-production/Resources/40166/new-delhi-factsheet.pdf",
+      "publisher": "The Leela Palace New Delhi factsheet",
+      "basis": "Historical hotel factsheet gives 5 hours by car; upper estimate adds 1 hour. This is a historical baseline, not a current timetable."
+    }
+  ]
+}

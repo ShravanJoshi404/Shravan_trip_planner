@@ -1,0 +1,75 @@
+INDIA MAP DATA - SOURCE AND ATTRIBUTION
+
+Source: India Map Studio, by Nikhil Sawant and contributors
+https://github.com/nikhilsawantse/india-map-studio
+SVG: assets/maps/india-states.svg
+Pinned revision: db2745512365d194a7c4cabdf7ded79e1c777922
+https://github.com/nikhilsawantse/india-map-studio/blob/db2745512365d194a7c4cabdf7ded79e1c777922/DATA_LICENSES.md
+
+Underlying boundary data: datta07/INDIAN-SHAPEFILES
+https://github.com/datta07/INDIAN-SHAPEFILES
+Source revision: 2c028f5c30fb4191ca1639ff136b152cecdbb69f
+License: MIT (both sources); notices reproduced below.
+Retrieved: 2026-12-12.
+
+Coverage: 28 states and 8 union territories, including Ladakh and the combined
+Dadra and Nagar Haveli and Daman and Diu territory. Region names and counts
+were checked against this pinned source. Source-vintage geometry is not a
+survey-grade or live administrative boundary service.
+
+Local transformations:
+- Extracted geographic SVG paths and region names.
+- Simplified individual polygon rings with a maximum 0.45 source-pixel deviation.
+- Retained small polygon rings and all 36 region IDs.
+- Moved Lakshadweep into an inset. Andaman and Nicobar Islands are framed in place.
+- Added hand-positioned labels, callout leader lines, and zoom bounds.
+- No AI-generated boundaries.
+
+Regenerate data/india-map.json with:
+  python scripts/prepare-india-map.py
+No runtime network requests or mapping API keys are needed.
+
+--- Underlying boundary data license ---
+MIT License
+
+Copyright (c) 2022
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--- India Map Studio license ---
+MIT License
+
+Copyright (c) 2026 India Map Studio contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

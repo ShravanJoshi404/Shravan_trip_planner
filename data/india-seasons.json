@@ -1,0 +1,119 @@
+{
+  "reviewedAt": "2026-12-12",
+  "source": {
+    "url": "https://www.imdpune.gov.in/Reports/forecaster_guide.pdf",
+    "publisher": "India Meteorological Department",
+    "section": "Seasons and associated weather phenomena, printed page 8",
+    "vintage": "2008 guide; climatological background, not a forecast"
+  },
+  "periods": [
+    {
+      "id": "winter",
+      "months": [
+        1,
+        2
+      ],
+      "label": "Winter",
+      "guidance": "Allow for cool conditions and check local weather before early departures."
+    },
+    {
+      "id": "hot",
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "label": "Pre-monsoon",
+      "guidance": "Heat and thunderstorms are possible. Plan outdoor activities early, with indoor breaks and rest."
+    },
+    {
+      "id": "monsoon",
+      "months": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "label": "Southwest monsoon",
+      "guidance": "Rain can disrupt outdoor plans and journeys. Keep flexible activities and check local advisories."
+    },
+    {
+      "id": "post",
+      "months": [
+        10,
+        11,
+        12
+      ],
+      "label": "Post-monsoon",
+      "guidance": "Check local conditions and allow flexible travel time during the seasonal transition."
+    }
+  ],
+  "advice": {
+    "fog": "Winter fog can affect northern journeys. Avoid tight onward connections and check visibility before departure.",
+    "northeastMonsoon": "Southeast coastal rainfall can continue in October–December. Keep indoor alternatives and check storm advisories.",
+    "hillRain": "During monsoon rain, hill-road conditions need local confirmation. Keep road travel and outdoor activities flexible."
+  },
+  "profiles": [
+    {
+      "id": "north",
+      "periods": [
+        "winter",
+        "hot",
+        "monsoon",
+        "post"
+      ],
+      "fogMonths": [
+        12,
+        1,
+        2
+      ],
+      "northeastMonths": [],
+      "hillMonths": []
+    },
+    {
+      "id": "general",
+      "periods": [
+        "winter",
+        "hot",
+        "monsoon",
+        "post"
+      ],
+      "fogMonths": [],
+      "northeastMonths": [],
+      "hillMonths": []
+    },
+    {
+      "id": "southeast",
+      "periods": [
+        "winter",
+        "hot",
+        "monsoon",
+        "post"
+      ],
+      "fogMonths": [],
+      "northeastMonths": [
+        10,
+        11,
+        12
+      ],
+      "hillMonths": []
+    },
+    {
+      "id": "hills",
+      "periods": [
+        "winter",
+        "hot",
+        "monsoon",
+        "post"
+      ],
+      "fogMonths": [],
+      "northeastMonths": [],
+      "hillMonths": [
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  ]
+}

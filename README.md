@@ -48,8 +48,8 @@ flowchart LR
    ```bash
    npm run dev
    ```
-5. **See it.** Open [http://localhost:3000](http://localhost:3000). You should see **India Trip Planner: Coming soon: your trip planner**.
-   Click **Show me a quote**. A quote with **✓ Gemini is connected** means your key works.
+5. **See it.** Open [http://localhost:3000](http://localhost:3000). You should see **India Trip Planner** with a blank trip form.
+   Complete the form and choose **Generate trip**. A compact summary appears above the itinerary. Costs are predicted estimates; actual prices may vary.
 
 ### Put it online
 
@@ -69,7 +69,7 @@ From now on, every push to `main` redeploys automatically.
 - [ ] The project is in **your own** GitHub repo, and `.env.local` is **not** in it
 - [ ] Your `.vercel.app` link loads the same page from a phone or another browser
 - [ ] `GOOGLE_GENERATIVE_AI_API_KEY` is set in Vercel → Settings → Environment Variables
-- [ ] **Show me a quote** works on your live link
+- [ ] Trip planning works on your live link
 - [ ] You posted your live link in the cohort chat
 
 ---
@@ -105,14 +105,14 @@ flowchart LR
 ```
 ai-app-starter/
 ├── app/
-│   ├── page.tsx              # The home page: placeholder, quote button, changelog
+│   ├── page.tsx              # The home page: trip form, day cards, changelog
 │   ├── layout.tsx            # Shared HTML shell, fonts and page title
 │   ├── globals.css           # Tailwind CSS setup and colours
 │   └── api/
 │       ├── health/route.ts   # GET /api/health: checks your Gemini key (server only)
-│       └── quote/route.ts     # POST /api/quote: asks Gemini for a quote (server only)
+│       └── itinerary/route.ts # POST /api/itinerary: validates and plans a trip
 ├── components/
-│   ├── quote-button.tsx       # "Show me a quote" button (runs in the browser)
+│   ├── trip-planner.tsx      # Form, compact summary and generation flow
 │   └── rangoli.tsx           # Decorative rangoli art for the landing page
 ├── lib/
 │   ├── model.ts              # GEMINI_MODEL: the one place the model ID lives
@@ -132,6 +132,43 @@ ai-app-starter/
 
 **Already installed for later milestones:** the [Vercel AI SDK](https://ai-sdk.dev) (`ai`, `@ai-sdk/google`) for model calls, and [Zod](https://zod.dev) for checking that data has the shape we expect.
 
+## MVP planning flow
+
+Enter a region or cities, Indian starting city, month, 1–4 days, 1–15 travellers
+with age-band counts and group mobility needs, an INR group budget, and interests. Choose **Generate trip** to start planning directly; a compact trip summary appears before the itinerary. Day cards show activities, travel and daily
+predicted group cost estimates within your maximum budget. Actual prices may vary. Edit details to make a new draft; cancel/retry preserves answers.
+
+The existing Flash-Lite model is configured only in lib/model.ts; its key stays
+on the server. The request is validated before any model call. Output is checked
+against the Itinerary schema and reviewed routes. Costs are estimates, not live prices.
+
+Reference coverage is still growing. Open **Current destination & route coverage**
+below the form for supported cities and one-way connections. See
+[data notes](data/README.md) and [source assumptions](public/planning-notes.txt).
+The landing page contains no demo itinerary or prefilled example.
+
+Checks:
+- npm test: contract, reference, grounding, budget and API error cases.
+- npm run lint: lint all application code and test tooling.
+- node scripts/build-without-key.cjs: run npm run build with an explicitly empty
+  key in the child process, leaving the parent environment unchanged.
+
+On Windows in a synced folder, Next.js build cleanup can encounter EPERM on
+reparse-point directories. Stop the local server before rebuilding. Preserve
+existing generated build items in a dedicated backup under .next/cache before
+retrying; Next.js leaves that cache directory intact. Avoid bulk cache deletion
+in a OneDrive folder, since it can queue synced deletions. Source and environment
+files do not need to change.
+
+## Map prototype: deferred until after the MVP
+
+The interactive map is currently removed from the landing page. Its component,
+geometry, styles, and source notices are retained for later use. The MVP specs
+start with direct destination entry in the trip form and have no map dependency.
+
+See [map attribution](public/map-attribution.txt) for the retained prototype's
+sources, MIT notices, and regeneration instructions.
+
 ## Commands
 
 | Command | What it does |
@@ -140,35 +177,21 @@ ai-app-starter/
 | `npm run build` | Builds the production version (what Vercel runs). Works without a key |
 | `npm run start` | Serves the production build locally (after `npm run build`) |
 | `npm run lint` | Checks the code for common mistakes |
+| `npm test` | Runs planner contract, reference and API checks |
 
 ## Checking the Gemini connection
 
-Two ways to check that your key works, so a problem shows up now and not halfway through M1. Both use the model in `lib/model.ts` (`gemini-3.5-flash-lite`).
-
-**Show me a quote** (on the home page): the friendly way. The button calls `POST /api/quote` on your own server, which asks Gemini for a selection from an established quote collection. Your browser never sees the key.
-
-```mermaid
-sequenceDiagram
-  participant B as 🌐 Browser
-  participant S as 🔒 /api/quote (server)
-  participant G as ✨ Gemini
-  B->>S: POST /api/quote
-  S->>G: "Show me a quote" + API key
-  G-->>S: quote selection
-  S-->>B: { quote, author, source }
-```
-
-**`/api/health`**: the technical way. Open it in the browser to see a JSON report.
+Open **/api/health** in the browser to see a JSON connection report. It uses the shared model in lib/model.ts. The quote feature has been removed.
 
 | What you see | Meaning |
 | --- | --- |
-| A quote, or `"ok": true` | Key works 🎉 |
+| `"ok": true` | Key works 🎉 |
 | "... is not set" | No key found. Check `.env.local` (then restart `npm run dev`) or Vercel's env variables (then redeploy) |
 | "Gemini rejected the API key" | Key is wrong or was deleted. Paste it again from Google AI Studio |
 | "Gemini doesn't recognise the model" | The model ID in `lib/model.ts` is wrong or retired |
 | "rate limit or quota reached" | Too many calls. Wait a minute |
 
-> Each quote and each visit to `/api/health` is a real (small) Gemini call that counts against your quota, so don't share your link with a crowd until you add limits.
+> Each visit to `/api/health` is a real (small) Gemini call that counts against your quota, so don't share your link with a crowd until you add limits.
 
 ## Working with AI coding assistants
 
@@ -217,3 +240,8 @@ Step-by-step guide with an example: [`docs/specs/README.md`](docs/specs/README.m
 ## License
 
 [MIT](LICENSE)
+
+Traveller counts use visible up/down arrows or direct numeric entry, with a combined maximum of 15. Mobility needs are free text; enter specific needs or None. Foreign and unresolved destinations are rejected against the current India catalogue before any generation call.
+
+## Scenic background
+The page uses a locally stored, compressed Taj Mahal photo by Nelson C Simon (CC BY-SA 4.0). A viewport-sized image and dark overlay preserve the landscape and readability on long pages. Source, licence and resizing/cropping notes are in public/background-attribution.txt; a linked credit appears at the bottom of the page.

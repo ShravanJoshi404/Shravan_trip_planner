@@ -1,5 +1,6 @@
-import { QuoteButton } from "@/components/quote-button";
-import { Rangoli } from "@/components/rangoli";
+import { planningCoverage } from "@/lib/travel-reference";
+import { TripPlanner } from "@/components/trip-planner";
+import Image from "next/image";
 
 type ChangelogEntry = {
   milestone: string;
@@ -10,6 +11,16 @@ type ChangelogEntry = {
 // Newest first. Add an entry here each time you finish a milestone.
 const changelog: ChangelogEntry[] = [
   {
+    milestone: "MVP",
+    title: "Your short trip, thoughtfully planned",
+    changes: [
+      "A trip form for 1–4 days and 1–15 travellers",
+      "Daily plans within your maximum group budget, with room to rest",
+      "Seasonal guidance and reviewed journey estimates",
+      "The Taj Mahal with a readable scenic background",
+    ],
+  },
+  {
     milestone: "M0",
     title: "Placeholder app live",
     changes: [
@@ -18,22 +29,20 @@ const changelog: ChangelogEntry[] = [
       "Model ID set in one place: lib/model.ts",
       "Shared project rules for AI coding assistants",
       "Night-sky landing page with rangoli-inspired art",
-      "\"Show me a quote\" button to check the Gemini connection",
     ],
   },
 ];
 
 export default function Home() {
   return (
-    <main className="bg-palace-night relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-white">
-      {/* Decorative rangoli art, behind everything */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <Rangoli className="absolute bottom-0 left-1/2 w-[150vmin] max-w-none -translate-x-1/2 translate-y-1/2 opacity-20 sm:w-[100vmin]" />
-        <Rangoli className="absolute -left-20 -top-20 w-52 opacity-15 sm:-left-28 sm:-top-28 sm:w-80" />
-        <Rangoli className="absolute -right-20 -top-20 w-52 opacity-15 sm:-right-28 sm:-top-28 sm:w-80" />
+    <main className="bg-scenic relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20 text-white">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0">
+        <Image src="/images/taj-mahal.webp" alt="" fill sizes="100vw" preload
+          className="object-cover object-top" />
+        <div className="scenic-shade absolute inset-0" />
       </div>
 
-      <div className="relative w-full max-w-xl text-center">
+      <div className="relative w-full max-w-3xl text-center">
         <p className="text-sm font-medium uppercase tracking-widest text-amber-300">
           AI Developers Workshop
         </p>
@@ -41,15 +50,12 @@ export default function Home() {
           India Trip Planner
         </h1>
         <p className="mt-4 text-lg text-white/75">
-          A multi-agent assistant that plans realistic trips across India.
+          Short journeys across India, thoughtfully planned around you.
         </p>
-        <p className="mt-10 inline-block rounded-full border border-white/25 bg-white/10 px-5 py-2 text-sm backdrop-blur-sm">
-          Coming soon: your trip planner
-        </p>
+        <TripPlanner coverage={planningCoverage} />
 
-        <QuoteButton />
 
-        <section aria-labelledby="changelog" className="mt-16 text-left">
+        <section aria-labelledby="changelog" className="mx-auto mt-16 max-w-3xl text-left">
           <h2
             id="changelog"
             className="text-sm font-medium uppercase tracking-widest text-white/60"
@@ -77,6 +83,11 @@ export default function Home() {
             ))}
           </ol>
         </section>
+        <p className="mt-8 text-xs leading-6 text-white/75">
+          Taj Mahal, Agra · Photo: <a href="https://commons.wikimedia.org/wiki/File:Reflection_of_the_Taj_Mahal.jpg" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Nelson C Simon</a>
+          {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">CC BY-SA 4.0</a>
+          {" · Resized, cropped and shaded."}
+        </p>
       </div>
     </main>
   );

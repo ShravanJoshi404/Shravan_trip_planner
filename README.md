@@ -283,10 +283,3 @@ Budget currency supports INR, USD, EUR and GBP. Foreign amounts are converted us
 ### Travel-time service
 
 The server-side travel-time tool can query an OSRM deployment using `OSRM_BASE_URL` (an HTTPS base URL configured by the deployer). Choose a deployment whose usage policy permits the application's traffic. If no endpoint is configured or a road lookup fails, the tool uses a matching reviewed directed route when available. Rail and flight use only matching reviewed reference data. Reference entries do not include distance. OSRM results are supplemental driving estimates without live traffic or the reference data's planning buffers; the itinerary's existing reviewed-route checks remain unchanged.
-
-
-### Google Maps route display
-
-Create a separate Google Maps Embed API key and restrict it in Google Cloud to the Maps Embed API and your approved website referrers, including a localhost referrer for local testing if needed. Enable the API and any required billing configuration. Add the dedicated key as `GOOGLE_MAPS_DEMO_API_KEY` in `.env.local` and in the deployment environment, then restart the server. Do not use the Gemini key. The map key appears in browser network requests by design; restrictions limit where it can be used, but do not make it secret. Rotate it in Google Cloud if restrictions or usage are compromised. Never commit `.env.local`.
-
-Map requests send the displayed locations to Google. Road views are Google's own directions and may differ from the itinerary's reviewed route estimates. Other modes show the destination, not an asserted rail or flight path. A missing key leaves the itinerary usable. Google can report key or billing errors within the embedded frame; the app cannot reliably detect every cross-origin error.

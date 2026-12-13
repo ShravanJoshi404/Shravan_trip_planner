@@ -16,10 +16,9 @@ A Next.js web app, built during a two-day workshop, that plans trips across Indi
 ## Secrets and security (non-negotiable)
 
 - `GOOGLE_GENERATIVE_AI_API_KEY` is secret. It lives in `.env.local` (never committed) and in Vercel environment variables. Never expose it.
-- `GOOGLE_MAPS_DEMO_API_KEY` is a separate browser-visible Maps Embed key. Restrict it to Maps Embed API and approved website referrers. Read it only in the map route; its embed URL is intentionally sent to browsers. Never use the Gemini key for maps.
 - Read the key and call the model **only in server code**: route handlers under `app/api/**`, or server-only modules they import. Never in a client component (`"use client"`).
 - Never prefix a secret with `NEXT_PUBLIC_`. Anything with that prefix is sent to every visitor's browser.
-- Never print, log, return or hard-code the Gemini key, not even in tests or error messages. Never log or hard-code the Maps key.
+- Never print, log, return or hard-code the Gemini key, not even in tests or error messages.
 - If `.env.local` ever shows up in `git status`, stop and fix `.gitignore` before committing.
 
 ## Code conventions

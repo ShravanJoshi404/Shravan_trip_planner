@@ -40,3 +40,6 @@ This proposal adds four parallel model calls plus one sequential composer call p
 
 ## Current implementation
 The latest approved flow runs season, logistics and culture concurrently, composes a route-checked draft, then has the budget agent estimate that actual draft. Existing final itinerary and budget validation remains in place. This supersedes the earlier four-parallel-agent sequence above. Unit and integration tests use simulated model responses; one synthetic multi-agent provider run completed successfully. Human review of narrative quality remains a separate check. Activity and cost reference datasets are not yet available: culture suggestions and budget amounts are model-generated, unverified ideas and estimates, not verified facts or prices. The logistics agent uses reviewed route data; the optional OSRM tool is not used to override reviewed planning times.
+
+## Route reliability refinement
+If the AI returns invalid or unparseable route advice, construct the preflight's suggested route using only validated directed reference edges and conservative upper-bound hours, then run the same route validator. A provider outage or cancellation remains an error rather than silently inventing a route. This avoids making users retry for an AI formatting or routing mistake; no unsupported routes are added.

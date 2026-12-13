@@ -1,6 +1,8 @@
 # Spec: Geocoding, travel-time tool and itinerary route map
 
-**Milestone:** Agent tools - **Status:** Approved; restricted browser-visible Google Maps Embed key selected
+**Milestone:** Agent tools - **Status:** Geocoding and travel-time tools implemented; map removed at user request
+
+> The Google map portion is historical and was removed at the user's request. Geocoding and travel-time tools remain.
 
 ## 1. Why
 As a traveller, I want my itinerary to use grounded travel estimates and show my route on a map, so I can understand where I will go and how long journeys may take. These tools also provide structured inputs for the proposed logistics agent.

@@ -4,7 +4,6 @@ import { totalCost, formatINR } from "@/lib/itinerary";
 import type { TripRequest } from "@/lib/trip-request";
 import type { WeatherDay } from "@/lib/weather-contract";
 import { DayCard } from "@/components/day-card";
-import { TripMap } from "@/components/trip-map";
 
 export function ItineraryView({ itinerary, request, stale, headingRef, weather }: {
   itinerary: ItineraryData;
@@ -35,7 +34,6 @@ export function ItineraryView({ itinerary, request, stale, headingRef, weather }
       <div className="mt-6 space-y-5">
         {itinerary.days.map((day) => <DayCard key={day.day} day={day} startDate={request.startDate} foreignBudget={request.foreignBudget} weather={weather.days?.[day.day - 1]} weatherError={weather.error} weatherLoading={weather.loading} retryWeather={weather.retry} />)}
       </div>
-      <TripMap request={request} itinerary={itinerary} />
       <aside className="trip-panel mt-6 p-5 sm:p-8" aria-labelledby="trip-tips">
         <h3 id="trip-tips" className="text-xl font-semibold">Before you go</h3>
         <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-slate-300">
